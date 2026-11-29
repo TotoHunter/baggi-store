@@ -155,6 +155,13 @@ img {
 }
 
 /* ---------- Header ---------- */
+/* The header is rendered inside this tiny wrapper. Without display:contents
+   the sticky header is trapped in the wrapper's ~111px box and scrolls away
+   on long pages (the collection), so the navigation bar appears to move. */
+[data-header] {
+  display: contents;
+}
+
 .site-header {
   position: sticky;
   top: 0;
@@ -307,6 +314,13 @@ img {
   margin: 16px 0 0;
   max-width: 448px;
   color: var(--muted-foreground);
+}
+
+/* Reserve the same space on every collection page so the category bar does
+   not jump when switching between "All" and a single category. */
+body[data-page="collection"] .page-section .intro-text {
+  min-height: 79px;
+  min-height: 3lh;
 }
 
 /* ---------- Home hero ---------- */
@@ -1691,7 +1705,7 @@ p {
 /* Collection */
 .category-nav {
   position: sticky;
-  top: 72px;
+  top: 73px;
   z-index: 20;
   margin-top: 24px;
   padding: 12px 0;

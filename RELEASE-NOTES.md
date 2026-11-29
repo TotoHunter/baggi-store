@@ -1,5 +1,14 @@
 # BAGGI — Release notes
 
+## Fix: navigation bar no longer scrolls away on the collection
+**Date:** 2026-11-29  
+**Build version:** `v23`
+
+- The header was `position: sticky` but lived inside a small `[data-header]` wrapper, so it was trapped in that wrapper and scrolled off the top of long pages such as the collection. The wrapper is now `display: contents`, letting the header stick to the viewport for the whole page.
+- The category bar now sticks at `73px`, directly under the 73px sticky header, instead of overlapping it by a pixel.
+- Collection pages reserve the same three-line intro space, so the category bar sits at the same position on **All** and on every single-category page instead of jumping 26px between them.
+- No markup, payment or currency behaviour changed. Asset cache-buster bumped from `v22` to `v23` across all 49 storefront HTML pages.
+
 ## Official change: automatic, location-based currency display
 **Date:** 2026-11-29  
 **Build version:** `v22`
