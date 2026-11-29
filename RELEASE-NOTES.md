@@ -1,5 +1,13 @@
 # BAGGI — Release notes
 
+## Fix: product pictures matched to their descriptions
+**Date:** 2026-11-29  
+**Build version:** `v26`
+
+- Checked the live images with a local vision captioner because several pictures clearly did not match what the product text says.
+- Sky BAGGI now uses the light-blue denim image; BAGGI Short now uses the black-shorts image; BAGGI Jacket now uses the denim-jacket image.
+- No prices, sizes, SKUs, payment or currency data changed. Asset cache-buster bumped from `v24` to `v26` (v25 was reverted).
+
 ## Fix: category bar no longer jumps while scrolling the collection
 **Date:** 2026-11-29  
 **Build version:** `v24`
