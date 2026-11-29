@@ -1,5 +1,12 @@
 # BAGGI — Release notes
 
+## Fix: Ash Hood picture corrected
+**Date:** 2026-11-29  
+**Build version:** `v28`
+
+- A live re-check with the vision captioner showed Ash Hood still showing a blank white box (`zip-hoodie-grey.jpg`), not a grey hoodie.
+- Ash Hood now uses the grey-hoodie picture (`night-baggi.jpg`), the same garment shown for Zip Hood. No new files, prices, sizes, SKUs, payment or currency changes. Asset cache-buster bumped from `v27` to `v28`.
+
 ## Fix: remaining product pictures arranged to match descriptions
 **Date:** 2026-11-29  
 **Build version:** `v27`

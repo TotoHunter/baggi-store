@@ -300,7 +300,7 @@ window.BAGGI_CONFIG = {
       name: "Ash Hood",
       variant: "Washed Grey",
       index: "02",
-      image: "zip-hoodie-grey.jpg",
+      image: "night-baggi.jpg",
       imageAlt: "Model wearing a grey hoodie",
       price: 27000,
       description: "Vintage washed grey that pairs with every BAGGI denim.",
