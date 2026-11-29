@@ -1,5 +1,39 @@
 # BAGGI — Release notes
 
+## Official change: Server hardening and private order tracking
+**Date:** 2026-11-29  
+**Build version:** `v17`
+
+### What shipped
+- Order status APIs now require a private tracking code issued at checkout; requests without it return 404.
+- Added an `order-status.html` page so customers can check status with their order ID and tracking code.
+- Added per-IP rate limits to checkout and order status endpoints.
+- Added paid-amount and currency checks to Flutterwave, Stripe and PayPal webhooks, matching the Paystack check.
+- Added atomic fulfilment claims so a retried webhook cannot place a duplicate supplier order after a restart.
+- Added a Postgres storage adapter (`DATABASE_URL`) with automatic migration of the old JSON orders file. Without a database URL the file fallback remains, but it is not durable on Render's free tier.
+- Removed the public admin helper from the production Docker image.
+
+### Verification
+- Local API tests: unauthenticated status 404, token status 200, underpaid Flutterwave webhook rejected, rate limiter returns 429.
+- `node --check` passed for `js/app.js`, `server/index.js` and `server/services/storage.js`.
+
+### Ongoing external step
+- Set `DATABASE_URL` in Render to a hosted Postgres connection string to make order records durable.
+
+---
+
+## Official change: Privacy, terms, refund and accessibility pages
+**Date:** 2026-11-29  
+**Build version:** `v16`
+
+### What shipped
+- Added linked Privacy Policy, Terms of Service, Refund Policy and Accessibility Statement pages.
+- Added required checkout consent checkbox linking Terms and Privacy.
+- Fixed accessible-name mismatches and raised muted-text contrast.
+- Added `COMPLIANCE.md`, `BREACH-RESPONSE.md` and `ASSET-LICENSES.md` internal records.
+
+---
+
 ## Official change: Sign in / Log in accounts
 **Date:** 2026-11-29  
 **Build version:** `v15`

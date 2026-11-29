@@ -1093,6 +1093,14 @@
           );
           return;
         }
+        if (res.data.orderId && res.data.orderToken) {
+          try {
+            localStorage.setItem(
+              "baggi_last_order",
+              JSON.stringify({ id: res.data.orderId, token: res.data.orderToken })
+            );
+          } catch (e) { /* browser storage may be disabled */ }
+        }
         if (res.data.inline) {
           startPaystackInline(res.data, resultHost, submitBtn);
           return;
@@ -1156,6 +1164,7 @@
             showResult(
               {
                 orderId: data.reference,
+                orderToken: data.orderToken,
                 status: "payment_submitted",
                 message:
                   "Payment received. We are confirming it and will arrange your supplier order shortly.",
@@ -1192,9 +1201,13 @@
       '<h2 class="display result-title">Thank you.</h2>' +
       "<p>" + esc(data.message || "Your order has been received.") + "</p>" +
       '<p class="result-meta">Order ID: <strong>' + esc(data.orderId) + "</strong></p>" +
+      (data.orderToken
+        ? '<p class="result-meta">Private tracking code: <strong>' + esc(data.orderToken) + "</strong></p>"
+        : "") +
       (data.supplierOrderId
         ? '<p class="result-meta">Supplier order: <strong>' + esc(data.supplierOrderId) + "</strong></p>"
         : "") +
+      (data.orderToken ? '<a class="btn btn-outline" href="order-status.html">Track this order</a>' : "") +
       '<a class="btn btn-primary" target="_blank" rel="noreferrer" href="' +
       esc(waUrl(customerMessage)) + '">Confirm on WhatsApp</a>' +
       "</div>";
@@ -1327,6 +1340,67 @@
     if (e.key === "Escape") closeAuth();
   });
 
+  /* ---------------- Order status ---------------- */
+  function renderOrderStatus() {
+    var form = document.getElementById("order-status-form");
+    if (!form) return;
+    var idInput = document.getElementById("status-order-id");
+    var tokenInput = document.getElementById("status-token");
+    var host = document.querySelector("[data-order-status-result]");
+
+    try {
+      var saved = JSON.parse(localStorage.getItem("baggi_last_order") || "null");
+      if (saved && saved.id && saved.token) {
+        if (idInput && !idInput.value) idInput.value = saved.id;
+        if (tokenInput && !tokenInput.value) tokenInput.value = saved.token;
+      }
+    } catch (e) { /* browser storage may be disabled */ }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var id = String(idInput ? idInput.value : "").trim();
+      var token = String(tokenInput ? tokenInput.value : "").trim();
+      if (!id || !token || !host) return;
+      host.hidden = false;
+      host.innerHTML = '<p class="eyebrow">Checking…</p>';
+
+      fetch(apiBase() + "/api/orders/" + encodeURIComponent(id), {
+        headers: { "x-order-token": token }
+      })
+        .then(function (r) {
+          return r.json().then(function (data) { return { ok: r.ok, data: data }; });
+        })
+        .then(function (res) {
+          if (!res.ok || !res.data || res.data.error) {
+            host.innerHTML =
+              '<div class="result-card result-error"><p class="eyebrow">Not found</p>' +
+              '<h2 class="display result-title">Check your details.</h2>' +
+              "<p>The order ID and private tracking code must both match.</p></div>";
+            return;
+          }
+          var d = res.data;
+          var lines = (d.timeline || []).map(function (item) {
+            return "<li>" + esc(String(item.event || "").replace(/_/g, " ")) +
+              (item.at ? " — " + esc(item.at) : "") + "</li>";
+          }).join("");
+          host.innerHTML =
+            '<div class="result-card"><p class="eyebrow">Order ' + esc(d.id) + "</p>" +
+            '<h2 class="display result-title">' +
+            esc(String(d.status || "pending").replace(/_/g, " ")) + "</h2>" +
+            '<p class="result-meta">Total: ' + esc(cfg.payments.symbol || "₦") +
+            esc(Number(d.amount || 0).toLocaleString("en-NG")) + "</p>" +
+            (d.supplierMessage ? "<p>" + esc(d.supplierMessage) + "</p>" : "") +
+            (lines ? '<ul class="status-timeline">' + lines + "</ul>" : "") +
+            "</div>";
+        })
+        .catch(function () {
+          host.innerHTML =
+            '<div class="result-card result-error"><p class="eyebrow">Offline</p>' +
+            "<p>Could not check order status right now.</p></div>";
+        });
+    });
+  }
+
   /* ---------------- Init ---------------- */
   function init() {
     renderChrome();
@@ -1336,6 +1410,7 @@
     renderDesign();
     renderCartPage();
     renderCheckout();
+    renderOrderStatus();
   }
 
   if (document.readyState === "loading") {

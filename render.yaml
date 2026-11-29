@@ -9,6 +9,10 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: PGSSLMODE
+        value: require
       - key: FRONTEND_ORIGIN
         # Set this to the public URL Render gives you, e.g. https://baggi-store.onrender.com
         value: https://baggi-store.onrender.com

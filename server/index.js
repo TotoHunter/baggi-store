@@ -5,8 +5,10 @@ const express = require("express");
 const cors = require("cors");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 const payments = require("./services/payments");
 const cj = require("./services/cj");
+const storage = require("./services/storage");
 const vm = require("vm");
 
 /* Load the same config.js the browser uses, so the server can price orders
@@ -102,7 +104,10 @@ function priceOrder(items) {
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const ORDERS_FILE = path.join(__dirname, "data", "orders.json");
+
+/* Render terminates TLS and supplies X-Forwarded-For. Use it so rate limits
+   apply per visitor instead of per proxy connection. */
+app.set("trust proxy", 1);
 
 app.use(
   cors({
@@ -120,27 +125,45 @@ app.use(
   })
 );
 
-/* ---------- Tiny JSON order store ---------- */
-function readOrders() {
-  try {
-    return JSON.parse(fs.readFileSync(ORDERS_FILE, "utf8"));
-  } catch (e) {
-    return [];
+/* ---------- Small in-memory rate limiter ---------- */
+const rateBuckets = new Map();
+function rateLimit(label, max, windowMs) {
+  return function (req, res, next) {
+    const ip = req.ip || req.socket.remoteAddress || "unknown";
+    const key = label + ":" + ip;
+    const now = Date.now();
+    let bucket = rateBuckets.get(key);
+    if (!bucket || now - bucket.start >= windowMs) bucket = { start: now, count: 0 };
+    bucket.count += 1;
+    rateBuckets.set(key, bucket);
+    if (bucket.count > max) {
+      res.set("Retry-After", String(Math.ceil((bucket.start + windowMs - now) / 1000)));
+      return res.status(429).json({ error: "Too many requests. Please try again later." });
+    }
+    return next();
+  };
+}
+const checkoutLimiter = rateLimit("checkout", 10, 10 * 60 * 1000);
+const statusLimiter = rateLimit("status", 30, 60 * 1000);
+setInterval(function () {
+  const cutoff = Date.now() - 10 * 60 * 1000;
+  for (const [key, bucket] of rateBuckets) {
+    if (bucket.start < cutoff) rateBuckets.delete(key);
   }
+}, 10 * 60 * 1000).unref();
+
+function tokenMatches(provided, expected) {
+  if (typeof provided !== "string" || typeof expected !== "string" || !provided) return false;
+  const a = crypto.createHash("sha256").update(provided).digest();
+  const b = crypto.createHash("sha256").update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+function requestToken(req) {
+  return String(req.get("x-order-token") || req.query.token || "");
 }
 
-function writeOrders(orders) {
-  fs.mkdirSync(path.dirname(ORDERS_FILE), { recursive: true });
-  fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders, null, 2));
-}
-
-function saveOrder(order) {
-  const orders = readOrders();
-  const i = orders.findIndex((o) => o.id === order.id);
-  if (i >= 0) orders[i] = order;
-  else orders.push(order);
-  writeOrders(orders);
-}
+const readOrders = () => storage.readOrders();
+const saveOrder = (order) => storage.saveOrder(order);
 
 function newOrderId() {
   return "VTX-" + Date.now().toString(36).toUpperCase() + "-" +
@@ -157,12 +180,13 @@ app.get("/api/health", (req, res) => {
       stripe: Boolean(process.env.STRIPE_SECRET_KEY),
       paypal: Boolean(process.env.PAYPAL_CLIENT_ID)
     },
-    supplierConfigured: Boolean(process.env.CJ_API_KEY)
+    supplierConfigured: Boolean(process.env.CJ_API_KEY),
+    storage: storage.status()
   });
 });
 
 /* ---------- Checkout ---------- */
-app.post("/api/checkout", async (req, res) => {
+app.post("/api/checkout", checkoutLimiter, async (req, res) => {
   try {
     const { items, customer, paymentMethod } = req.body || {};
 
@@ -197,6 +221,7 @@ app.post("/api/checkout", async (req, res) => {
 
     const order = {
       id: newOrderId(),
+      accessToken: crypto.randomBytes(24).toString("hex"),
       createdAt: new Date().toISOString(),
       status: "pending_payment",
       items: enriched,
@@ -233,10 +258,11 @@ app.post("/api/checkout", async (req, res) => {
       event: "payment_initiated",
       demo: Boolean(paymentResult.demo)
     });
-    saveOrder(order);
+    await saveOrder(order);
 
     res.json({
       orderId: order.id,
+      orderToken: order.accessToken,
       status: order.status,
       paymentUrl: paymentResult.paymentUrl,
       // Paystack Inline runs entirely in the browser with the public key. The
@@ -252,7 +278,7 @@ app.post("/api/checkout", async (req, res) => {
     });
   } catch (err) {
     console.error("checkout error", err);
-    res.status(500).json({ error: "Could not create order.", detail: err.message });
+    res.status(500).json({ error: "Could not create order." });
   }
 });
 
@@ -295,36 +321,43 @@ async function handlePaidOrder(order, eventName, reference) {
       supplierOrderId: supplierResult.id
     });
   }
-  saveOrder(order);
+  await saveOrder(order);
   return order;
 }
 
-function findOrderByReference(reference) {
+async function findOrderByReference(reference) {
   if (!reference) return null;
-  return readOrders().find(
+  const orders = await readOrders();
+  return orders.find(
     (o) =>
       o.id === reference ||
       (o.payment && o.payment.reference === reference)
   );
 }
 
-/* Acknowledge immediately, then fulfil in the background. Paystack expects a
-   200 quickly; CJ calls can take several seconds. The in-flight set stops a
-   retry from placing a duplicate supplier order. */
+/* Acknowledge immediately, then fulfil in the background. Payment providers
+   expect a 200 quickly; CJ calls can take several seconds. The in-flight set
+   plus a durable claim stops a retry from placing a duplicate supplier order,
+   including after a restart or on another instance. */
 const inFlight = new Set();
-function fulfilAsync(res, order, eventName, reference) {
+async function fulfilAsync(res, order, eventName, reference) {
   res.json({ received: true });
   if (!order || !reference || inFlight.has(reference)) return;
   inFlight.add(reference);
-  setImmediate(async () => {
-    try {
-      await handlePaidOrder(order, eventName, reference);
-    } catch (err) {
-      console.error("Fulfilment error for", reference, err);
-    } finally {
-      inFlight.delete(reference);
-    }
-  });
+  try {
+    const claimed = await storage.claimFulfillment(reference);
+    if (!claimed) return;
+    await handlePaidOrder(order, eventName, reference);
+  } catch (err) {
+    console.error("Fulfilment error for", reference, err);
+  } finally {
+    inFlight.delete(reference);
+  }
+}
+
+function rejectWebhook(res, provider, reference, details) {
+  console.error(provider + " webhook rejected:", reference, details);
+  return res.json({ received: true, fulfilled: false, reason: "payment_mismatch" });
 }
 
 app.post("/webhooks/paystack", async (req, res) => {
@@ -333,7 +366,7 @@ app.post("/webhooks/paystack", async (req, res) => {
   if (event.event === "charge.success") {
     const data = event.data || {};
     const reference = data.reference;
-    const order = findOrderByReference(reference);
+    const order = await findOrderByReference(reference);
     const paidMajor = Number(data.amount);
     const expectedMajor = order ? Math.round(Number(order.amount) * 100) : NaN;
     const currencyOk = !data.currency || data.currency === (order && order.currency);
@@ -341,10 +374,9 @@ app.post("/webhooks/paystack", async (req, res) => {
         paidMajor < expectedMajor || !currencyOk) {
       // Never fulfil an order that was not paid in full. Acknowledge so Paystack
       // does not retry forever, but leave the order pending for manual review.
-      console.error("Paystack webhook rejected:", reference, {
+      return rejectWebhook(res, "Paystack", reference, {
         status: data.status, paid: paidMajor, expected: expectedMajor, currency: data.currency
       });
-      return res.json({ received: true, fulfilled: false, reason: "payment_mismatch" });
     }
     return fulfilAsync(res, order, "paystack_charge_success", reference);
   }
@@ -354,9 +386,19 @@ app.post("/webhooks/paystack", async (req, res) => {
 app.post("/webhooks/flutterwave", async (req, res) => {
   if (!payments.verifyFlutterwave(req)) return res.status(400).json({ error: "Invalid hash" });
   const body = req.body || {};
-  if (body.status === "successful") {
-    const reference = body.tx_ref || body.data?.tx_ref;
-    return fulfilAsync(res, findOrderByReference(reference), "flutterwave_success", reference);
+  const data = body.data && typeof body.data === "object" ? body.data : body;
+  if (body.status === "successful" || data.status === "successful") {
+    const reference = body.tx_ref || data.tx_ref;
+    const order = await findOrderByReference(reference);
+    const paid = Number(data.amount != null ? data.amount : body.amount);
+    const currency = String(data.currency || body.currency || "NGN").toUpperCase();
+    const expected = order ? Number(order.amount) : NaN;
+    if (!order || !Number.isFinite(paid) || paid + 0.01 < expected || currency !== "NGN") {
+      return rejectWebhook(res, "Flutterwave", reference, {
+        status: body.status || data.status, paid, expected, currency
+      });
+    }
+    return fulfilAsync(res, order, "flutterwave_success", reference);
   }
   res.json({ received: true });
 });
@@ -367,7 +409,17 @@ app.post("/webhooks/stripe", async (req, res) => {
   if (type === "checkout.session.completed") {
     const session = req.body.data.object;
     const reference = session.metadata?.orderId || session.id;
-    return fulfilAsync(res, findOrderByReference(reference), "stripe_checkout_completed", reference);
+    const order = await findOrderByReference(reference);
+    const paidMinor = Number(session.amount_total);
+    const expectedMinor = order ? Math.round(Number(order.amount) * 100) : NaN;
+    const currency = String(session.currency || "").toUpperCase();
+    if (!order || session.payment_status !== "paid" || !Number.isFinite(paidMinor) ||
+        paidMinor < expectedMinor || currency !== "NGN") {
+      return rejectWebhook(res, "Stripe", reference, {
+        status: session.payment_status, paid: paidMinor, expected: expectedMinor, currency
+      });
+    }
+    return fulfilAsync(res, order, "stripe_checkout_completed", reference);
   }
   res.json({ received: true });
 });
@@ -376,17 +428,37 @@ app.post("/webhooks/paypal", async (req, res) => {
   if (!(await payments.verifyPaypal(req))) {
     return res.status(400).json({ error: "Invalid PayPal webhook signature" });
   }
-  const reference = req.body?.resource?.purchase_units?.[0]?.reference_id;
   if (req.body?.event_type === "PAYMENT.CAPTURE.COMPLETED") {
-    await handlePaidOrder(findOrderByReference(reference), "paypal_capture", reference);
+    const resource = req.body.resource || {};
+    const unit = (resource.purchase_units || [])[0] || {};
+    const reference = unit.reference_id;
+    const order = await findOrderByReference(reference);
+    const money = resource.amount || unit.amount || {};
+    const paid = Number(money.value);
+    const currency = String(money.currency_code || "USD").toUpperCase();
+    const expectedCurrency = String(process.env.PAYPAL_CURRENCY || "USD").toUpperCase();
+    const rate = Number(process.env.NGN_TO_USD_RATE) || 1500;
+    const expected = order
+      ? Math.round((expectedCurrency === "USD" ? Number(order.amount) / rate : Number(order.amount)) * 100) / 100
+      : NaN;
+    if (!order || resource.status !== "COMPLETED" || !Number.isFinite(paid) ||
+        paid + 0.01 < expected || currency !== expectedCurrency) {
+      return rejectWebhook(res, "PayPal", reference, {
+        status: resource.status, paid, expected, currency
+      });
+    }
+    return fulfilAsync(res, order, "paypal_capture", reference);
   }
   res.json({ received: true });
 });
 
-/* ---------- Order status ---------- */
-app.get("/api/orders/:id", (req, res) => {
-  const order = readOrders().find((o) => o.id === req.params.id);
-  if (!order) return res.status(404).json({ error: "Order not found" });
+/* ---------- Order status (private: requires the checkout token) ---------- */
+app.get("/api/orders/:id", statusLimiter, async (req, res) => {
+  const orders = await readOrders();
+  const order = orders.find((o) => o.id === req.params.id);
+  if (!order || !tokenMatches(requestToken(req), order.accessToken)) {
+    return res.status(404).json({ error: "Order not found" });
+  }
   const safe = {
     id: order.id,
     status: order.status,
@@ -401,9 +473,13 @@ app.get("/api/orders/:id", (req, res) => {
 });
 
 /* ---------- Supplier status proxy ---------- */
-app.get("/api/orders/:id/supplier", async (req, res) => {
-  const order = readOrders().find((o) => o.id === req.params.id);
-  if (!order || !order.supplierOrder) {
+app.get("/api/orders/:id/supplier", statusLimiter, async (req, res) => {
+  const orders = await readOrders();
+  const order = orders.find((o) => o.id === req.params.id);
+  if (!order || !tokenMatches(requestToken(req), order.accessToken)) {
+    return res.status(404).json({ error: "Order not found" });
+  }
+  if (!order.supplierOrder) {
     return res.status(404).json({ error: "No supplier order yet" });
   }
   const status = await cj.getSupplierOrderStatus(order.supplierOrder.id);
@@ -413,7 +489,15 @@ app.get("/api/orders/:id/supplier", async (req, res) => {
 /* ---------- Static storefront ---------- */
 app.use(express.static(path.join(__dirname, "..")));
 
-app.listen(PORT, () => {
-  console.log("BAGGI server listening on http://localhost:" + PORT);
-  console.log("Storefront: http://localhost:8000 (or open the static files directly)");
-});
+storage.init()
+  .then(function () {
+    app.listen(PORT, function () {
+      console.log("BAGGI server listening on http://localhost:" + PORT);
+      console.log("Order storage:", storage.status());
+      console.log("Storefront: http://localhost:8000 (or open the static files directly)");
+    });
+  })
+  .catch(function (err) {
+    console.error("Storage initialisation failed:", err);
+    process.exit(1);
+  });

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Track your order — BAGGI</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Check the status of your BAGGI order with your private tracking code.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141517'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23eaff00'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/styles.css?v=17">
+    <script src="js/config.js?v=17" defer></script>
+    <script src="js/app.js?v=17" defer></script>
+  </head>
+  <body data-page="order-status">
+    <div data-header></div>
+    <main>
+      <section class="page-section">
+        <div class="container legal-content">
+          <p class="eyebrow">Your order</p>
+          <h1 class="page-title display">Track your order</h1>
+          <p class="legal-updated">Enter your order ID and private tracking code. The code was shown after checkout and saved in this browser, so it is filled in automatically here.</p>
+
+          <form class="checkout-form" id="order-status-form">
+            <label class="field"><span>Order ID</span><input id="status-order-id" name="orderId" required autocomplete="off" placeholder="VTX-..."></label>
+            <label class="field"><span>Private tracking code</span><input id="status-token" name="token" required autocomplete="off"></label>
+            <button class="btn btn-primary" type="submit">Check status</button>
+          </form>
+
+          <div data-order-status-result hidden></div>
+
+          <p class="legal-updated">Lost your code? Email <a href="mailto:hello@baggiclothingco.com">hello@baggiclothingco.com</a> or message <a href="https://wa.me/2349065694156">+234 906 569 4156</a> with your order ID and delivery email. We will verify before sharing details.</p>
+        </div>
+      </section>
+    </main>
+    <div data-footer></div>
+  </body>
+</html>

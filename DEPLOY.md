@@ -97,15 +97,15 @@ node server\tools\set-webhook-url.js https://your-app.onrender.com
 
 ## 4. Persistent order storage (still required before heavy live use)
 
-Orders are saved to `server/data/orders.json`. On Render's free tier the
-filesystem is ephemeral, so orders vanish on restart/redeploy. Before relying on
-order history, either:
+`server/services/storage.js` now supports two backends. Set `DATABASE_URL` in
+Render to a hosted Postgres connection string to make orders and fulfilment
+claims durable. The server creates its tables on boot and migrates any legacy
+`server/data/orders.json` records into Postgres automatically.
 
-- mount a persistent disk at `/app/server/data`, or
-- migrate `readOrders`/`writeOrders` in `server/index.js` to a hosted database.
-
-Webhook fulfilment itself still works because payment is recorded by Paystack
-and the order is created/fulfilled in the same request cycle.
+Without `DATABASE_URL`, the legacy JSON file fallback is used. On Render's free
+tier that filesystem is ephemeral, so orders vanish on restart/redeploy. Check
+`/api/health` — `storage.durable` must be `true` before relying on order
+history. The file fallback is intended for local development only.
 
 ## 5. Go-live checklist
 

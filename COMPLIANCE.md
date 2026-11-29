@@ -25,20 +25,27 @@
 | User content | No user posting feature | No moderation burden currently; noted for future features. |
 | Third parties | No external scripts or web fonts | System font stack only; no third-party JS on the site. |
 | AI assets | Product images are AI-assisted visuals | Disclosed in Terms; asset inventory kept in `ASSET-LICENSES.md`. |
+| Order access | Order status was readable by anyone with an order ID | Added a private per-order tracking token; status endpoints now return 404 without it. |
+| Webhook verification | Only Paystack checked the paid amount | Added amount and currency checks for Flutterwave, Stripe and PayPal; added durable fulfilment claims to block duplicate supplier orders. |
+| Order records | Orders were stored in an ephemeral container file | Added a Postgres adapter via `DATABASE_URL` with legacy-file migration; file fallback is explicitly non-durable. |
+| Abuse | Checkout and status endpoints had no rate limits | Added per-IP rate limits (10 checkouts / 10 minutes, 30 status checks / minute). |
+| Admin tooling | `admin.html` was publicly reachable | Excluded admin pages and scripts from the production Docker image. |
 
 ## Verification performed
 - `node --check js/app.js` passed.
 - Lighthouse run on the live homepage: accessibility 0.95, best practices 1.00, SEO 1.00 before the final contrast pass.
 - Browser console checked on homepage, collection and product pages: no JavaScript errors.
 - All HTML pages load the same stylesheet and scripts with a cache-busting version.
+- Local API tests on 2026-11-29: unauthenticated status returned 404, token status returned 200, an underpaid Flutterwave webhook was rejected, and the limiter returned 429 after the threshold.
 
 ## Open items for a human / lawyer
-1. Have a qualified lawyer review the policies for the countries where you actually sell.
-2. Confirm whether a business name/company registration and a business bank account should replace the personal Palmpay account shown at checkout.
-3. Replace the browser-only demo accounts with a real auth provider before collecting sensitive customer data.
-4. Keep a screenshot or PDF copy of each review and scan as evidence of reasonable care.
-5. Set up regular dependency and security scans if server code is added.
-6. Consider cyber liability insurance.
+1. Set `DATABASE_URL` in Render to a hosted Postgres database so orders survive deploys.
+2. Have a qualified lawyer review the policies for the countries where you actually sell.
+3. Confirm whether a business name/company registration and a business bank account should replace the personal Palmpay account shown at checkout.
+4. Replace the browser-only demo accounts with a real auth provider before collecting sensitive customer data.
+5. Keep a screenshot or PDF copy of each review and scan as evidence of reasonable care.
+6. Set up regular dependency and security scans if server code is added.
+7. Consider cyber liability insurance.
 
 ## Change control
 Every policy change should update the effective date in the relevant page and add a row here with the date and reviewer.

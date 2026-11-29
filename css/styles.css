@@ -3285,6 +3285,14 @@ body.auth-open {
   color: var(--attention);
 }
 
+.status-timeline {
+  margin: 16px 0 0;
+  padding-left: 20px;
+  color: var(--smoke);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
 @media (max-width: 767px) {
   .legal-content h2 {
     font-size: 19px;
