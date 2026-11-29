@@ -8,7 +8,9 @@
 ## Verified live status (2026-11-29)
 
 - Storefront: `https://baggi-store.onrender.com`; 49 of 50 HTML pages return `200`. `admin.html` returning `404` is intentional.
-- Health: `ok=true`, `storage.durable=true`, `paystack=true`, `supplier=true`.
+- Latest live build: `v28` (commit `b56a5a2`). Product images were re-arranged so the picture matches the written description; all 26 referenced image URLs return `200`. Full history in `RELEASE-NOTES.md`.
+- Health: `ok=true`, `storage.durable=true`, `paystack=true`, `supplier=true`. Apple Pay verification file still returns `200`.
+- Lighthouse on the collection page (2026-11-29): Accessibility `1`, Best Practices `1`, SEO `1`.
 - Accounts: server-side Postgres-backed accounts since v18; verification, reset, export and password-confirmed deletion since v19.
 - Account email: private Google Apps Script HTTPS relay. Signup returned `verificationSent:true`; **Verify your BAGGI email** and **Reset your BAGGI password** both arrived in Gmail. Wrong-secret calls are rejected. Test accounts were deleted.
 - Security: `npm audit --omit=dev --audit-level=high` reports zero vulnerabilities after `nodemailer` was upgraded to 10.6.1. A weekly GitHub Action now repeats that scan.
