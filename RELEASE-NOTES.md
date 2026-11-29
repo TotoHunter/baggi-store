@@ -1,5 +1,13 @@
 # BAGGI — Release notes
 
+## Official change: Apple Pay domain verified
+**Date:** 2026-11-29  
+**Commit:** `7727de3`
+
+- Registered `baggi-store.onrender.com` in Paystack → Developers → Apple Pay; the dashboard now reports the domain as **Active**.
+- Added `.well-known/apple-developer-merchantid-domain-association` (the exact 228-byte file Paystack supplied) and a dedicated route serving it with `Content-Type: text/plain; charset=utf-8` and `Cache-Control: no-cache`. Live URL returns 200 with the exact contents.
+- Updated `PAYMENT-METHODS.md` and `NEXT-ACTIONS.md`: Apple Pay is live; Google Pay cannot be enabled yet because the Developers → Google Pay tab is absent from this Pre-Approved merchant account. The checkout code is already compatible and needs no further change.
+
 ## Official change: Card and wallet checkout options
 **Date:** 2026-11-29  
 **Build version:** `v21`

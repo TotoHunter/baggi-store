@@ -11,40 +11,38 @@ The store takes payment in **Nigerian naira (NGN)** only. The display currency s
 | Visa, **Mastercard**, Verve, Amex | Working | Paystack card channel, inside the on-site checkout |
 | Bank transfer / USSD | Shown by Paystack when enabled on your dashboard | Paystack checkout |
 | Palmpay direct transfer | Working | Manual details on checkout, confirmed on WhatsApp |
-| Google Pay | Needs one dashboard switch (see below) | Paystack checkout, v2 script |
-| Apple Pay | Needs domain verification (see below) | Paystack checkout, v2 script |
+| Google Pay | Not exposed on this Paystack account yet (see below) | Paystack checkout, v2 script |
+| Apple Pay | **Live — domain verified 2026-11-29** | Paystack checkout, v2 script |
 | Flutterwave, Stripe, PayPal | Not connected — no keys | Shown as "coming soon" until credentials are supplied |
 
 The checkout now loads **InlineJS v2** (`https://js.paystack.co/v2/inline.js`), which is required for wallet buttons. If an older v1 script is already cached on the page, the code falls back to the v1 `setup()` flow so checkout still works. Orders are priced and verified in NGN exactly as before; the Paystack reference is still the BAGGI order ID.
 
-## Enable Google Pay (one switch, no code)
+## Google Pay — code ready, dashboard switch missing
 
-1. Sign in to the Paystack Dashboard.
-2. Go to **Developers → Google Pay** and turn Google Pay on.
-3. Leave the **Card** channel enabled — Google Pay runs on the card channel.
-4. Paystack supports Visa and Mastercard for Google Pay. Some merchant categories are excluded; if Paystack reports "Merchant's Category not supported for Google Pay", contact Paystack support.
+Paystack's documented activation path is **Developers → Google Pay → turn on**. On 2026-11-29 I checked the logged-in dashboard: the Developers page shows only **API configuration, Transfer approvals, Apple Pay, Webhooks**. There is no Google Pay tab, and the direct `/v2/developers/google-pay` route falls back to API configuration. The legacy dashboard has no Google Pay option either.
 
-Because this store uses the Paystack checkout modal (not a self-hosted wallet button), there is no need to create your own Google Pay merchant profile or add merchant details to Paystack — the checkout uses Paystack's profile.
+Google Pay is therefore **not enabled on this merchant account**. The likely cause is that the account is still **Pre-Approved** rather than fully activated (the same reason server-side `transaction/initialize` reports "No active channel"). Paystack also excludes some merchant categories.
 
-Once enabled, a Google Pay button appears automatically inside the card section for supported devices (Android/Chromium with a card saved to Google Wallet, plus most desktop browsers).
+Nothing else is needed in code: the store already uses the checkout modal with InlineJS v2, and Paystack says the modal shows a Google Pay button automatically once the switch is on. When the tab appears (or Paystack enables it), just turn it on and leave **Card** enabled. Visa and Mastercard are the only Google Pay networks Paystack supports.
 
-## Enable Apple Pay (domain verification)
+If the tab is still absent after business verification, ask Paystack Support to enable Google Pay for business **SideDeskStudio**. Do not create your own Google Pay merchant profile — that is only needed for a self-hosted wallet button, which this store does not use.
 
-1. In the Paystack Dashboard, open **Developers → Apple Pay** and click **Add domain**.
-2. Use `baggi-store.onrender.com`. Download the verification file Paystack gives you.
-3. Commit that file into the repo under `.well-known/` using the exact filename Paystack provides. It must be served over HTTPS with a plain-text content type.
-4. Return to the dashboard and click **Add Domain** again to complete verification.
-5. International payments must be enabled for the merchant account; Paystack will tell you if the category is not supported.
+## Apple Pay — completed 2026-11-29
 
-After verification, an Apple Pay button appears inside the checkout on Safari/iOS devices with a card set up.
+- Added `baggi-store.onrender.com` under **Developers → Apple Pay**.
+- Downloaded the exact verification file Paystack supplied and committed it as `.well-known/apple-developer-merchantid-domain-association` (228 bytes, no extension).
+- Added an explicit route in `server/index.js` so it is served at `https://baggi-store.onrender.com/.well-known/apple-developer-merchantid-domain-association` with `Content-Type: text/plain; charset=utf-8` and `Cache-Control: no-cache`. Live check returned **200** with the exact file contents.
+- Clicked **Add domain** in the dashboard; it reported **"Domain verified"** and the domain now shows **Active**.
+
+**Do not delete that file** — Paystack states Apple Pay stops working on the website if the verification file is removed. International payments were already enabled on the account.
 
 ## How to confirm it worked
 
-- Android Chrome or Brave, signed into a Google account with a card in Google Wallet → **Google Pay** button in the Paystack card section.
-- iPhone or Mac Safari with a card in Apple Wallet → **Apple Pay** button in the Paystack card section.
+- Android Chrome or Brave, signed into a Google account with a card in Google Wallet → **Google Pay** button in the Paystack card section (after activation).
+- iPhone or Mac Safari with a card in Apple Wallet → **Apple Pay** button in the Paystack card section (domain is active).
 - Any other device → normal card form with Mastercard/Visa/Verve/Amex.
 
-If a wallet button does not appear, it is usually one of: wallet not enabled in the Paystack dashboard, no card saved on the device, unsupported browser, or domain verification not completed for Apple Pay.
+If a wallet button does not appear, it is usually one of: wallet not enabled in the Paystack dashboard, no card saved on the device, unsupported browser, or the Apple Pay verification file missing.
 
 ## Important limits
 
