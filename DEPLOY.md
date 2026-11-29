@@ -86,22 +86,25 @@ Git. Important ones:
 - `CJ_API_BASE` and `CJ_RELAY_SECRET` as described above
 - `FRONTEND_ORIGIN=https://baggi-store.onrender.com`
 
-### Account email (not configured yet)
+### Account email
 
-Password-reset and email-verification links need one of these setups:
+Password-reset and email-verification links need an HTTPS delivery provider.
+Render blocks outbound SMTP ports 587 and 465, so use a webhook (for example a
+private Google Apps Script that calls `GmailApp.sendEmail`) rather than SMTP on
+Render.
 
-- `EMAIL_WEBHOOK_URL` — any HTTPS webhook that accepts JSON
-  `{to, subject, text, html}` (for example an automation service you control),
-  or
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, plus `SMTP_USER` / `SMTP_PASS` if your
-  provider requires authentication.
+- `EMAIL_WEBHOOK_URL` — an HTTPS webhook that accepts JSON
+  `{to, subject, text, html}` and returns any 2xx response.
+- `EMAIL_WEBHOOK_SECRET` — optional shared secret. When set, it is included as
+  `secret` in the JSON body so the webhook can reject unauthorised calls.
+- `PUBLIC_SITE_URL` — optional override for the link domain; otherwise the first
+  `FRONTEND_ORIGIN` value is used.
 
-Optional `PUBLIC_SITE_URL` overrides the link domain; otherwise the first
-`FRONTEND_ORIGIN` value is used. SMTP sends use short connection timeouts and
-fall back to port 465 with implicit TLS when the configured port 587 is blocked
-by the host. Until a provider is set, signup still works but no verification/
-reset email is sent in production, and the account menu shows a clear
-"email delivery is not configured" message when resending.
+SMTP variables are still supported for local/self-hosted runs, with short
+connection timeouts and a 465 fallback, but they do not work on Render. Until a
+provider is set, signup still works but no verification/reset email is sent in
+production, and the account menu shows a clear "email delivery is not
+configured" message when resending.
 
 Free tier sleeps after ~15 minutes idle; the first request can take ~50s.
 Storage is ephemeral — see below.

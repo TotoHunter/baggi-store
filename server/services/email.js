@@ -22,8 +22,16 @@ function configured() {
 async function send(message) {
   const webhook = String(process.env.EMAIL_WEBHOOK_URL || "").trim();
   if (webhook) {
-    await axios.post(webhook, message, { timeout: 12000 });
-    return true;
+    const payload = Object.assign({}, message);
+    const webhookSecret = String(process.env.EMAIL_WEBHOOK_SECRET || "").trim();
+    if (webhookSecret) payload.secret = webhookSecret;
+    try {
+      await axios.post(webhook, payload, { timeout: 15000 });
+      return true;
+    } catch (err) {
+      console.error("email webhook error", err.message);
+      return false;
+    }
   }
 
   const host = String(process.env.SMTP_HOST || "").trim();
