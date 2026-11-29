@@ -11,21 +11,17 @@ The store takes payment in **Nigerian naira (NGN)** only. The display currency s
 | Visa, **Mastercard**, Verve, Amex | Working | Paystack card channel, inside the on-site checkout |
 | Bank transfer / USSD | Shown by Paystack when enabled on your dashboard | Paystack checkout |
 | Palmpay direct transfer | Working | Manual details on checkout, confirmed on WhatsApp |
-| Google Pay | Not exposed on this Paystack account yet (see below) | Paystack checkout, v2 script |
+| Google Pay | **Left off by owner decision (2026-11-29)** | Not active — normal card form is the fallback |
 | Apple Pay | **Live — domain verified 2026-11-29** | Paystack checkout, v2 script |
 | Flutterwave, Stripe, PayPal | Not connected — no keys | Shown as "coming soon" until credentials are supplied |
 
 The checkout now loads **InlineJS v2** (`https://js.paystack.co/v2/inline.js`), which is required for wallet buttons. If an older v1 script is already cached on the page, the code falls back to the v1 `setup()` flow so checkout still works. Orders are priced and verified in NGN exactly as before; the Paystack reference is still the BAGGI order ID.
 
-## Google Pay — code ready, dashboard switch missing
+## Google Pay — left off
 
-Paystack's documented activation path is **Developers → Google Pay → turn on**. On 2026-11-29 I checked the logged-in dashboard: the Developers page shows only **API configuration, Transfer approvals, Apple Pay, Webhooks**. There is no Google Pay tab, and the direct `/v2/developers/google-pay` route falls back to API configuration. The legacy dashboard has no Google Pay option either.
+The owner decided on 2026-11-29 to **leave Google Pay off**. Do not send the support request in `PAYSTACK-SUPPORT-REQUEST.md` and do not spend further time on dashboard activation.
 
-Google Pay is therefore **not enabled on this merchant account**. The likely cause is that the account is still **Pre-Approved** rather than fully activated (the same reason server-side `transaction/initialize` reports "No active channel"). Paystack also excludes some merchant categories.
-
-Nothing else is needed in code: the store already uses the checkout modal with InlineJS v2, and Paystack says the modal shows a Google Pay button automatically once the switch is on. When the tab appears (or Paystack enables it), just turn it on and leave **Card** enabled. Visa and Mastercard are the only Google Pay networks Paystack supports.
-
-If the tab is still absent after business verification, ask Paystack Support to enable Google Pay for business **SideDeskStudio**. Do not create your own Google Pay merchant profile — that is only needed for a self-hosted wallet button, which this store does not use.
+For the record: Paystack's Developers page on this account shows only API configuration, Transfer approvals, Apple Pay and Webhooks — no Google Pay tab. The checkout code is already InlineJS v2 compatible, so this is purely an account-side setting. Customers on supported devices simply get the normal card form with Visa/Mastercard, and Apple Pay remains available where supported. No code change is required.
 
 ## Apple Pay — completed 2026-11-29
 
@@ -38,7 +34,7 @@ If the tab is still absent after business verification, ask Paystack Support to 
 
 ## How to confirm it worked
 
-- Android Chrome or Brave, signed into a Google account with a card in Google Wallet → **Google Pay** button in the Paystack card section (after activation).
+- Android Chrome or Brave → normal card form. Google Pay is intentionally left off.
 - iPhone or Mac Safari with a card in Apple Wallet → **Apple Pay** button in the Paystack card section (domain is active).
 - Any other device → normal card form with Mastercard/Visa/Verve/Amex.
 

@@ -1,7 +1,7 @@
 # Paystack support request — Google Pay activation
 
 **Prepared:** 2026-11-29  
-**Status:** Ready to send. Not sent yet — see "Why it was not sent" below.
+**Status:** **Do not send.** The owner decided on 2026-11-29 to leave Google Pay off. Kept for reference only; nothing was ever sent.
 
 ## Email
 
@@ -32,6 +32,4 @@
 
 ## What to do
 
-1. Send the email above from `phpwo2@gmail.com`, or reply from the Paystack dashboard if the chat widget starts working.
-2. When Paystack replies or enables the switch, tell me. The store code already uses InlineJS v2 checkout, so no code change is needed — just turn on **Developers → Google Pay** with **Card** still enabled.
-3. If Paystack says the merchant category is excluded, record their answer in `PAYMENT-METHODS.md` and keep the normal card checkout as the fallback.
+Nothing. Google Pay is intentionally left off. Keep the normal card checkout (Visa/Mastercard/Verve/Amex) and Apple Pay as the payment options. This file is retained only as a record of the issue and the decision.
