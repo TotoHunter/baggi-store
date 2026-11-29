@@ -49,6 +49,9 @@ The Free Postgres database `baggi-store-db` expires on **2026-12-29**. The paid 
   - **Decision:** keep `PAYSTACK_USE_INLINE=1`. The code already forces Inline for any `rk_live_` key, so storing the key in Render does not change checkout behaviour. It is still useful for authenticated read calls once the merchant account is active.
   - **Security note:** this key was pasted into the chat transcript. Treat it as exposed: after the Paystack merchant account is activated, revoke it and generate a replacement that is entered directly into Render, never in chat, Git or a ticket.
   - To switch to server-side checkout later: activate a Paystack payment channel (usually requires business verification and a settlement bank account after CAC registration), issue a fresh key, test `transaction/initialize`, then set `PAYSTACK_USE_INLINE=0`.
+- **Card and wallet options (v21):** the checkout loads Paystack InlineJS v2, so Google Pay / Apple Pay can appear automatically once enabled in the Paystack dashboard. Mastercard, Visa, Verve and Amex already work on Paystack's card channel. Exact dashboard steps and verification checklist are in `PAYMENT-METHODS.md`.
+  - **Your action:** in Paystack go to Developers → Google Pay and turn it on (keep Card enabled). For Apple Pay, register and verify `baggi-store.onrender.com` under Developers → Apple Pay and give me the downloaded verification file to place in `.well-known/`. Neither needs new keys or payment.
+  - Wallet buttons only show on supported devices with a saved card; the normal card form remains the fallback.
 - **Business bank account:** required after CAC registration. The checkout currently shows a personal Palmpay account in `js/config.js`. Once you have business account details, I can replace them and update `terms.html` / `privacy.html` with the registered legal entity name.
 
 ## Priority 4 — Insurance (needs quotes and payment)

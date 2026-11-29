@@ -44,10 +44,11 @@ window.BAGGI_CONFIG = {
     methods: [
       {
         id: "paystack",
-        label: "Paystack",
-        description: "Card, bank transfer, USSD",
+        label: "Card or wallet",
+        description: "Visa, Mastercard, Verve and Amex. Google Pay / Apple Pay appear in the Paystack checkout when enabled for your device.",
         enabled: true,
-        publicKey: "pk_live_aace3771ad0902dc8138b27ad7cb81e2151aac29"
+        publicKey: "pk_live_aace3771ad0902dc8138b27ad7cb81e2151aac29",
+        brands: ["Visa", "Mastercard", "Verve", "Amex", "Google Pay", "Apple Pay"]
       },
       {
         id: "flutterwave",

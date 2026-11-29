@@ -1,5 +1,15 @@
 # BAGGI — Release notes
 
+## Official change: Card and wallet checkout options
+**Date:** 2026-11-29  
+**Build version:** `v21`
+
+- Checkout now loads Paystack InlineJS v2 (`new PaystackPop().checkout()`), which is required for Google Pay and Apple Pay. A v1 `setup()` fallback remains in place so checkout still works if an older cached script is present.
+- The Paystack payment option now names the accepted cards — Visa, Mastercard, Verve and Amex — and explains that wallet buttons appear on supported devices.
+- No keys or credentials changed. Charges and order verification remain in NGN, and the Paystack order reference is unchanged.
+- Added `PAYMENT-METHODS.md` with the exact Paystack dashboard steps to activate Google Pay and to verify the domain for Apple Pay. Mastercard already works; wallet activation needs the owner's dashboard access.
+- Asset cache-buster bumped from `v20` to `v21`.
+
 ## Official change: Visitor currency display
 **Date:** 2026-11-29  
 **Build version:** `v20`

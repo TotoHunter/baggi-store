@@ -3415,3 +3415,22 @@ body.auth-open {
     font-size: 10px;
   }
 }
+
+/* Card and wallet brand hints on the Paystack checkout option */
+.payment-brands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.payment-brand {
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--legal-muted, var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
