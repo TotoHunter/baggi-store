@@ -42,9 +42,11 @@ The Free Postgres database `baggi-store-db` expires on **2026-12-29**. The paid 
 
 - **Paystack key rotation (in progress on 2026-11-29):** the old `sk_live_...1618` was exposed and revoked. Inline checkout still works with the public key alone (`PAYSTACK_USE_INLINE=1`).
   - The logged-in dashboard shows this account offers **restricted keys only** — there is no full legacy secret key to generate. I configured a new live restricted key with only `Transactions Write`/`Transactions Read` scopes, name `BAGGI Store Server 2026`, 12-month expiry.
-  - **Blocked on your Paystack password:** the dashboard shows a "Verification required" dialog. Type your Paystack password into that open dialog yourself — do not send it in chat. I will not handle or store it.
-  - Once the key is created I will: test it against Paystack's live `transaction/initialize` API with a ₦1 non-charging request, store the token only in a local temp file, put it straight into **Render → baggi-store → Environment → `PAYSTACK_SECRET_KEY`**, then set `PAYSTACK_USE_INLINE=0`, redeploy and verify a signed server-side checkout.
-  - If the restricted key cannot initialize transactions, Inline stays enabled rather than breaking checkout.
+  - The key was created by the owner on 2026-11-29. Live API test: `GET /transaction` succeeded (read scope works), but `POST /transaction/initialize` returned **400 "No active channel to process transaction. Please contact merchant"**. This means the Paystack merchant account is not fully activated (no payment channel enabled), so server-side checkout cannot be used yet.
+  - The key is now stored only in **Render → baggi-store → Environment → `PAYSTACK_SECRET_KEY`**; Render rebuilt and deployed successfully on 2026-11-29 and `/api/health` remains healthy.
+  - **Decision:** keep `PAYSTACK_USE_INLINE=1`. The code already forces Inline for any `rk_live_` key, so storing the key in Render does not change checkout behaviour. It is still useful for authenticated read calls once the merchant account is active.
+  - **Security note:** this key was pasted into the chat transcript. Treat it as exposed: after the Paystack merchant account is activated, revoke it and generate a replacement that is entered directly into Render, never in chat, Git or a ticket.
+  - To switch to server-side checkout later: activate a Paystack payment channel (usually requires business verification and a settlement bank account after CAC registration), issue a fresh key, test `transaction/initialize`, then set `PAYSTACK_USE_INLINE=0`.
 - **Business bank account:** required after CAC registration. The checkout currently shows a personal Palmpay account in `js/config.js`. Once you have business account details, I can replace them and update `terms.html` / `privacy.html` with the registered legal entity name.
 
 ## Priority 4 — Insurance (needs quotes and payment)

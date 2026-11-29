@@ -57,7 +57,7 @@
 - [x] Set `DATABASE_URL` in Render — `storage.durable` is `true` as of 2026-11-29.
 - [ ] Upgrade or recreate the Free Postgres database before it expires on 2026-12-29.
 - [ ] Keep `CJ_SANDBOX=1` and `CJ_PAY_TYPE=3` until a funded CJ account and a real live payment are authorised.
-- [ ] Keep Paystack Inline until a fresh full secret key is issued and tested.
+- [ ] Keep Paystack Inline until the Paystack merchant account has an active payment channel and a fresh key can initialize transactions (tested 2026-11-29: read calls work, `transaction/initialize` returns 400 "No active channel").
 - [x] Replace browser-only demo auth with server-side accounts (v18).
 - [x] Add password reset, email verification and an account deletion/export path (v19).
 - [x] Configure an outbound email provider so verification/reset links are delivered in production — private Google Apps Script HTTPS relay, verified live on 2026-11-29.
