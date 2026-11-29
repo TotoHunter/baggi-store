@@ -11,7 +11,7 @@ Take these answers to a registered agent or the CAC portal (https://www.cac.gov.
 
 ### 1. Entity choice
 - [ ] Business name (sole proprietorship) — cheaper, but no limited liability
-- [ ] Limited liability company (LTD) — recommended if you take customer money, hold stock or sign supplier contracts
+- [x] Limited liability company (LTD) — **selected by the owner on 2026-11-29** because BAGGI takes customer money and contracts with a supplier.
 
 Proposed name options:
 1. ______________________________________________
