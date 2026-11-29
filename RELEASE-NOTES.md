@@ -1,5 +1,13 @@
 # BAGGI — Release notes
 
+## Fix: remaining product pictures arranged to match descriptions
+**Date:** 2026-11-29  
+**Build version:** `v27`
+
+- Image generation was unavailable (OpenCode image credits exhausted), so the remaining pictures were re-arranged using only the images already in the store.
+- Night BAGGI now uses the black-jeans picture; Ash Hood uses the grey hoodie picture; Zip Hood uses the grey hoodie/denim picture; Custom Poster uses the held-artwork picture.
+- No new files, no prices, sizes, SKUs, payment or currency changes. Asset cache-buster bumped from `v26` to `v27`.
+
 ## Fix: product pictures matched to their descriptions
 **Date:** 2026-11-29  
 **Build version:** `v26`
