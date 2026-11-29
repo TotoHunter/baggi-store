@@ -316,12 +316,7 @@ img {
   color: var(--muted-foreground);
 }
 
-/* Reserve the same space on every collection page so the category bar does
-   not jump when switching between "All" and a single category. */
-body[data-page="collection"] .page-section .intro-text {
-  min-height: 79px;
-  min-height: 3lh;
-}
+
 
 /* ---------- Home hero ---------- */
 .hero {
@@ -1703,14 +1698,21 @@ p {
 }
 
 /* Collection */
-.category-nav {
-  /* Keep the category bar in the page. Sticky made it jump up under the
-     header while scrolling the long collection page. */
-  position: static;
-  margin-top: 24px;
+/* The category bar is moved into the header by app.js. With the 38px
+   announcement and 73px header above it, top:111px pins it permanently
+   underneath them instead of letting it jump during scrolling. */
+.category-bar {
+  position: sticky;
+  top: 111px;
+  z-index: 40;
   padding: 12px 0;
   border-bottom: 1px solid var(--border);
   background: color-mix(in oklab, var(--background) 92%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.category-bar .category-nav {
+  margin-top: 0;
 }
 
 .category-link {

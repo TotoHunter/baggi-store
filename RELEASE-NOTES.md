@@ -1,5 +1,14 @@
 # BAGGI — Release notes
 
+## Change: category bar pinned under the header
+**Date:** 2026-11-29  
+**Build version:** `v25`
+
+- Per the owner's choice, the category bar now lives in the sticky chrome on collection pages. It sits directly under the header from the first pixel (`top: 111px` = 38px announcement + 73px header) and stays there throughout scrolling; it no longer slides or disappears.
+- The bar is moved into the header by `app.js` and wrapped in a container, so its links stay aligned with the rest of the page. Non-collection pages are unchanged.
+- The old three-line intro reserve was removed because the bar no longer sits below the intro.
+- No payment, currency or account changes. Asset cache-buster bumped from `v24` to `v25`.
+
 ## Fix: category bar no longer jumps while scrolling the collection
 **Date:** 2026-11-29  
 **Build version:** `v24`
