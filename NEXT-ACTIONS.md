@@ -14,6 +14,8 @@
 - Security: `npm audit --omit=dev --audit-level=high` reports zero vulnerabilities after `nodemailer` was upgraded to 10.6.1. A weekly GitHub Action now repeats that scan.
 - Guardrails still in force: `CJ_SANDBOX=1`, `CJ_PAY_TYPE=3`. No real supplier charges. No paid plan changes.
 
+**Owner decisions (2026-11-29):** register a **limited liability company**; hand the paperwork packet directly to a CAC agent rather than putting personal ID details in chat; walk through generating a new Paystack full secret key; **back up order data now**.
+
 ---
 
 ## Priority 1 — Data safety (hard deadline: 2026-12-29)
@@ -21,6 +23,8 @@
 The Free Postgres database `baggi-store-db` expires on **2026-12-29**. The paid upgrade was declined, so this is the only item with a real clock on it.
 
 - Reminders are scheduled for **2026-12-15** and **2026-12-27** (Africa/Lagos).
+- **Backup taken 2026-11-29:** local file `baggi-backups/baggi-db-backup-20261129-083745.json` (outside the Git repo, ACL restricted to the current Windows user). It contains all five tables: 1 order, 1 user, 0 fulfilment claims, 1 session, 1 token. The remaining records are real customer data, not test artefacts.
+- To repeat: reveal the **External Database URL** in the Render database dashboard, then run `DATABASE_URL=... node server/tools/backup-db.js <output.json>` from the repo root. Keep every output outside Git and delete old copies securely.
 - Options when the time comes:
   1. Export/backup orders and accounts before expiry.
   2. Create a new Free database and update Render `DATABASE_URL` + `PGSSLMODE=require`.
@@ -37,7 +41,14 @@ The Free Postgres database `baggi-store-db` expires on **2026-12-29**. The paid 
 ## Priority 3 — Payments and banking
 
 - **Paystack full secret:** the old `sk_live_...1618` was exposed and revoked. The restricted replacement cannot call the Paystack API, so Inline checkout is used (`PAYSTACK_USE_INLINE=1`) and works with the public key alone.
-  - To finish: log in to the Paystack dashboard, issue a fresh full secret key, and put it **directly into Render** as `PAYSTACK_SECRET_KEY` (do not paste it in chat or Git). Tell me when it is set and I will switch `PAYSTACK_USE_INLINE=0` and verify a signed server-side test.
+  - **Walkthrough (owner chose this on 2026-11-29):**
+    1. Sign in at `https://dashboard.paystack.com` and switch the mode toggle to **Live** (not Test).
+    2. Open **Settings → API Keys** (or **Developers → API Keys**).
+    3. Under **Live keys**, confirm the exposed `sk_live_...1618` is revoked/deleted.
+    4. Choose **Generate new key / Create key** to issue a fresh full live secret key.
+    5. Copy it straight into **Render → baggi-store → Environment → `PAYSTACK_SECRET_KEY`**, save, rebuild and deploy. Never paste it in chat, Git, or a ticket.
+    6. Tell me it is set. I will switch `PAYSTACK_USE_INLINE=0`, redeploy, and verify a signed server-side test.
+  - Until that is done, Inline checkout with the public key remains live and working.
 - **Business bank account:** required after CAC registration. The checkout currently shows a personal Palmpay account in `js/config.js`. Once you have business account details, I can replace them and update `terms.html` / `privacy.html` with the registered legal entity name.
 
 ## Priority 4 — Insurance (needs quotes and payment)
