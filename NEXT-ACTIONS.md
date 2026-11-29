@@ -15,7 +15,7 @@
 - Guardrails still in force: `CJ_SANDBOX=1`, `CJ_PAY_TYPE=3`. No real supplier charges. No paid plan changes.
 - Currency display (v20): overseas visitors get prices converted for display, with a header selector to override. Conversion is indicative only — all prices and charges remain in NGN. Rates come from `open.er-api.com` and the region hint from `ipwho.is`; both are disclosed in the privacy policy.
 
-**Owner decisions (2026-11-29):** register a **limited liability company**; hand the paperwork packet directly to a CAC agent rather than putting personal ID details in chat; walk through generating a new Paystack full secret key; **back up order data now**.
+**Owner decisions (2026-11-29):** register a **limited liability company**; hand the paperwork packet directly to a CAC agent rather than putting personal ID details in chat; keep Paystack on restricted keys with Inline checkout; **leave Google Pay off**; **back up order data now**.
 
 ---
 
@@ -82,7 +82,7 @@ The Free Postgres database `baggi-store-db` expires on **2026-12-29**. The paid 
 
 ## Minimum I need from you to go further
 
-1. **Paystack password:** enter it in the open dashboard dialog so the restricted key can be created. Nothing else can proceed on item 1 until then.
+1. **Paystack:** nothing further is needed from you right now. The restricted key is created and stored in Render, Inline checkout stays on, Apple Pay is active, and Google Pay is intentionally off.
 2. **CAC agent:** choose a registered agent and send them `baggi-handoff/BAGGI-CAC-Agent-Packet.pdf` (or `CAC-AGENT-HANDOFF.md`). Give them your ID, signature and fee directly — not in chat.
 3. **Explicit approval** before any payment, insurance binding, lawyer engagement or CJ funding.
 4. **Real CJ SKU/VID** for any staged concept you want made payable.
