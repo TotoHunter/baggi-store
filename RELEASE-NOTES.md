@@ -17,8 +17,11 @@
 - Local API tests: unauthenticated status 404, token status 200, underpaid Flutterwave webhook rejected, rate limiter returns 429.
 - `node --check` passed for `js/app.js`, `server/index.js` and `server/services/storage.js`.
 
-### Ongoing external step
-- Set `DATABASE_URL` in Render to a hosted Postgres connection string to make order records durable.
+### Database configured on Render (2026-11-29)
+- Created `baggi-store-db` on Render (Free plan, Oregon) and set its internal URL as `DATABASE_URL`, plus `PGSSLMODE=require`.
+- Live `/api/health` reports `storage: {"backend":"postgres","durable":true}`.
+- Live checkout + token-protected status read verified; unauthenticated status returned 404.
+- The Free database expires on 2026-12-29 and must be upgraded or recreated before then.
 
 ---
 

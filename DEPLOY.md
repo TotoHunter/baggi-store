@@ -95,17 +95,23 @@ To re-point Paystack after a host change, run on this machine:
 node server\tools\set-webhook-url.js https://your-app.onrender.com
 ```
 
-## 4. Persistent order storage (still required before heavy live use)
+## 4. Persistent order storage (configured)
 
-`server/services/storage.js` now supports two backends. Set `DATABASE_URL` in
-Render to a hosted Postgres connection string to make orders and fulfilment
-claims durable. The server creates its tables on boot and migrates any legacy
-`server/data/orders.json` records into Postgres automatically.
+A Render-managed Postgres database (`baggi-store-db`, Free plan, Oregon) was
+created on 2026-11-29. Its internal connection URL is set as `DATABASE_URL` on
+the `baggi-store` web service, with `PGSSLMODE=require`. The server creates its
+tables on boot and migrates any legacy `server/data/orders.json` records into
+Postgres automatically. Live `/api/health` now reports
+`storage: {"backend":"postgres","durable":true}`.
 
-Without `DATABASE_URL`, the legacy JSON file fallback is used. On Render's free
-tier that filesystem is ephemeral, so orders vanish on restart/redeploy. Check
-`/api/health` — `storage.durable` must be `true` before relying on order
-history. The file fallback is intended for local development only.
+A live checkout and token-protected status read were verified against Postgres
+on 2026-11-29, including a 404 for a request without the tracking token.
+
+**Important:** the Free Postgres plan expires on **2026-12-29**. Render will
+delete the database after that date unless it is upgraded to a paid compute
+plan. Upgrade the database in the Render dashboard before then, or recreate it
+and update `DATABASE_URL`. Without `DATABASE_URL` the server falls back to the
+ephemeral JSON file, which is for local development only.
 
 ## 5. Go-live checklist
 

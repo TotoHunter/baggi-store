@@ -39,8 +39,8 @@
 - Local API tests on 2026-11-29: unauthenticated status returned 404, token status returned 200, an underpaid Flutterwave webhook was rejected, and the limiter returned 429 after the threshold.
 
 ## Open items for a human / lawyer
-1. Set `DATABASE_URL` in Render to a hosted Postgres database so orders survive deploys.
-2. Have a qualified lawyer review the policies for the countries where you actually sell.
+1. Have a qualified lawyer review the policies for the countries where you actually sell.
+2. Upgrade or recreate the Free Postgres database before it expires on 2026-12-29; order records would otherwise be lost.
 3. Confirm whether a business name/company registration and a business bank account should replace the personal Palmpay account shown at checkout.
 4. Replace the browser-only demo accounts with a real auth provider before collecting sensitive customer data.
 5. Keep a screenshot or PDF copy of each review and scan as evidence of reasonable care.

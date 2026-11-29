@@ -54,7 +54,8 @@
 
 ## 6. Still open technically
 
-- [ ] Set `DATABASE_URL` in Render so `storage.durable` becomes `true`.
+- [x] Set `DATABASE_URL` in Render — `storage.durable` is `true` as of 2026-11-29.
+- [ ] Upgrade or recreate the Free Postgres database before it expires on 2026-12-29.
 - [ ] Keep `CJ_SANDBOX=1` and `CJ_PAY_TYPE=3` until a funded CJ account and a real live payment are authorised.
 - [ ] Keep Paystack Inline until a fresh full secret key is issued and tested.
 - [ ] Replace browser-only demo auth before collecting sensitive customer data.
@@ -67,5 +68,6 @@
 | 2026-11-29 | Lighthouse accessibility | 1.00 | Live homepage audit |
 | 2026-11-29 | Policy pages published | Live | Footer links on every page |
 | 2026-11-29 | Breach runbook | Drafted with known contacts | `BREACH-RESPONSE.md` |
+| 2026-11-29 | Durable storage | Live `storage.durable=true`; order write/read + token 404 verified | `/api/health`, `DEPLOY.md` §4 |
 
 **Next action:** book a one-time lawyer review and add the lawyer's findings to this packet.
