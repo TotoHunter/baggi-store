@@ -97,9 +97,11 @@ Password-reset and email-verification links need one of these setups:
   provider requires authentication.
 
 Optional `PUBLIC_SITE_URL` overrides the link domain; otherwise the first
-`FRONTEND_ORIGIN` value is used. Until one of these is set, signup still works
-but no verification/reset email is sent in production, and the account menu
-shows a clear "email delivery is not configured" message when resending.
+`FRONTEND_ORIGIN` value is used. SMTP sends use short connection timeouts and
+fall back to port 465 with implicit TLS when the configured port 587 is blocked
+by the host. Until a provider is set, signup still works but no verification/
+reset email is sent in production, and the account menu shows a clear
+"email delivery is not configured" message when resending.
 
 Free tier sleeps after ~15 minutes idle; the first request can take ~50s.
 Storage is ephemeral — see below.

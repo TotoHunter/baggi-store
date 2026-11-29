@@ -29,23 +29,42 @@ async function send(message) {
   const host = String(process.env.SMTP_HOST || "").trim();
   if (host) {
     const nodemailer = require("nodemailer");
-    const port = Number(process.env.SMTP_PORT || 587);
-    const transporter = nodemailer.createTransport({
-      host: host,
-      port: port,
-      secure: port === 465,
-      auth: process.env.SMTP_USER
-        ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS || "" }
-        : undefined
-    });
-    await transporter.sendMail({
+    const configuredPort = Number(process.env.SMTP_PORT || 587);
+    const auth = process.env.SMTP_USER
+      ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS || "" }
+      : undefined;
+    const mail = {
       from: process.env.SMTP_FROM,
       to: message.to,
       subject: message.subject,
       text: message.text,
       html: message.html
+    };
+    const transporter = (port, secure) => nodemailer.createTransport({
+      host: host,
+      port: port,
+      secure: secure,
+      auth: auth,
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000
     });
-    return true;
+    try {
+      await transporter(configuredPort, configuredPort === 465).sendMail(mail);
+      return true;
+    } catch (err) {
+      // Some platforms block outbound 587. Gmail also accepts implicit TLS on 465.
+      if (configuredPort === 587) {
+        try {
+          await transporter(465, true).sendMail(mail);
+          return true;
+        } catch (fallbackErr) {
+          console.error("smtp 465 error", fallbackErr.message);
+        }
+      }
+      console.error("smtp send error", err.message);
+      return false;
+    }
   }
 
   if (process.env.NODE_ENV !== "production") {
