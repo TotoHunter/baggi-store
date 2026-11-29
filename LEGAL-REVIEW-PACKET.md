@@ -1,0 +1,71 @@
+# BAGGI — Legal review packet
+
+**Prepared:** 2026-11-29
+**Purpose:** A one-time packet for a qualified lawyer to review before heavier live trading. This is an engineering checklist, not legal advice.
+
+## 1. What the site currently does
+
+- Storefront: `https://baggi-store.onrender.com`, Docker web service on Render, repo `TotoHunter/baggi-store`.
+- Sells made-to-order clothing in Nigerian naira. Most items are fulfilled by CJ Dropshipping; design previews are WhatsApp-only.
+- Payments: Paystack Inline is live. Flutterwave, Stripe, PayPal, Palmpay transfer and WhatsApp confirmation are shown but unconfigured/demo.
+- Accounts: browser-only demo accounts in `localStorage`. No server-side account database. The modal and Terms disclose this.
+- Data collected: name, email, WhatsApp phone, delivery address, city, state, postcode, order details, basic host logs, cart and demo session in browser storage.
+- Recipients: Paystack, CJ Dropshipping, Render, WhatsApp/Meta, email provider, couriers.
+- Public policies: `privacy.html`, `terms.html`, `refunds.html`, `accessibility.html`.
+- Internal records: `COMPLIANCE.md`, `BREACH-RESPONSE.md`, `ASSET-LICENSES.md`.
+
+## 2. Questions for the lawyer
+
+1. Which laws actually apply based on where BAGGI's customers are? Confirm NDPA, GDPR/UK GDPR, CCPA/CPRA, COPPA and any others.
+2. Are the Privacy Policy, Terms, Refund Policy and Accessibility Statement adequate for those laws? Edit the effective dates when changes are made.
+3. Is the liability limit in `terms.html` enforceable in the relevant jurisdictions?
+4. Are the made-to-order return exclusions and 7-day faulty-goods window acceptable?
+5. Do the product images being AI-assisted visuals and the "representative photo" wording need stronger disclosure?
+6. Is the browser-only demo account disclaimer sufficient, or should the feature be removed before taking real orders?
+7. Are the payment disclosures and the personal Palmpay account details acceptable, or is a business account required?
+8. What breach-notification timelines and regulator contacts should replace the generic 72-hour wording in `BREACH-RESPONSE.md`?
+9. Does BAGGI need an accessibility statement beyond WCAG 2.1 AA, given the European Accessibility Act?
+10. What contract terms should BAGGI use if it later sells to businesses or takes custom/bulk orders?
+
+## 3. Documents to send with this packet
+
+- Live URLs of the four public policy pages.
+- `COMPLIANCE.md`, `BREACH-RESPONSE.md`, `ASSET-LICENSES.md`.
+- `js/config.js` (data map, prices, payment methods, bank details).
+- `server/index.js` and `server/services/*` (checkout, webhooks, storage, CJ adapter).
+- A sanitised sample order record with no real customer details.
+- Screenshots of checkout, consent checkbox, account modal and order-status page.
+- Lighthouse results: accessibility 1.00, best practices 1.00, SEO 1.00 on the homepage.
+
+## 4. Business-entity checklist
+
+- [ ] Register a business name/entity with the Corporate Affairs Commission (Nigeria) if not already done.
+- [ ] Open a business bank account and replace the personal Palmpay details in `js/config.js`.
+- [ ] Obtain any required tax identification and update accounting records.
+- [ ] Sign terms with the supplier/courier that match BAGGI's customer Terms and Refund Policy.
+- [ ] Keep a dated copy of every policy version and legal review.
+
+## 5. Insurance checklist
+
+- [ ] Get quotes for cyber liability / data-breach cover.
+- [ ] Ask whether product liability cover is needed for clothing sold to consumers.
+- [ ] Ask whether professional indemnity is relevant if BAGGI later takes paid design work.
+- [ ] Record the policy number, insurer and renewal date in `COMPLIANCE.md`.
+
+## 6. Still open technically
+
+- [ ] Set `DATABASE_URL` in Render so `storage.durable` becomes `true`.
+- [ ] Keep `CJ_SANDBOX=1` and `CJ_PAY_TYPE=3` until a funded CJ account and a real live payment are authorised.
+- [ ] Keep Paystack Inline until a fresh full secret key is issued and tested.
+- [ ] Replace browser-only demo auth before collecting sensitive customer data.
+
+## 7. Evidence log
+
+| Date | Review / test | Result | Evidence |
+| --- | --- | --- | --- |
+| 2026-11-29 | Server hardening review | Passed local API tests | `RELEASE-NOTES.md` v17 |
+| 2026-11-29 | Lighthouse accessibility | 1.00 | Live homepage audit |
+| 2026-11-29 | Policy pages published | Live | Footer links on every page |
+| 2026-11-29 | Breach runbook | Drafted with known contacts | `BREACH-RESPONSE.md` |
+
+**Next action:** book a one-time lawyer review and add the lawyer's findings to this packet.

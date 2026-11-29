@@ -27,9 +27,11 @@ Internal runbook. Fill in names and contact details before relying on it.
 - Update `COMPLIANCE.md` with the incident and the fix.
 - Review whether policies, retention or access controls need to change.
 
-## Contacts to fill in
-- Incident lead: ______________________
-- Legal adviser: ______________________
+## Contacts
+- Incident lead: BAGGI owner — Patrick Ibiso Wolugbom (confirm preferred name/phone).
+- Customer contact: hello@baggiclothingco.com · WhatsApp +234 906 569 4156.
+- Legal adviser: to be appointed before handling sensitive customer data.
 - Regulator (NDPC): https://ndpc.gov.ng
-- Hosting provider support: Render dashboard
-- Payment provider support: Paystack dashboard
+- Hosting provider support: Render dashboard (`baggi-store` service).
+- Payment provider support: Paystack dashboard (live account).
+- Supplier support: CJ Dropshipping account used for `CJ_API_KEY`.
