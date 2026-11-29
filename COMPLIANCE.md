@@ -38,12 +38,14 @@
 - All HTML pages load the same stylesheet and scripts with a cache-busting version.
 - Local API tests on 2026-11-29: unauthenticated status returned 404, token status returned 200, an underpaid Flutterwave webhook was rejected, and the limiter returned 429 after the threshold.
 - Local account lifecycle test on 2026-11-29: signup, email verification, reset request, reset confirm, session invalidation, export, account deletion, and anonymised order retention all passed against the file backend.
+- Live account email on 2026-11-29: signup `verificationSent:true`; verification and reset messages received in Gmail; wrong-secret webhook calls rejected; test account deleted.
+- Live page smoke test on 2026-11-29: 49/50 HTML pages `200`; `admin.html` intentionally `404`; health, Paystack, supplier and relay all reporting healthy.
 
 ## Open items for a human / lawyer
 1. Have a qualified lawyer review the policies for the countries where you actually sell.
 2. Upgrade or recreate the Free Postgres database before it expires on 2026-12-29; order records would otherwise be lost.
 3. Confirm whether a business name/company registration and a business bank account should replace the personal Palmpay account shown at checkout.
-4. Configure an outbound email provider (`EMAIL_WEBHOOK_URL` or SMTP) so verification and reset links are actually delivered in production.
+4. ~~Configure an outbound email provider so verification and reset links are actually delivered in production.~~ Done — private Google Apps Script HTTPS relay, verified live on 2026-11-29.
 5. Confirm the retention wording for anonymised orders after account deletion with the lawyer.
 6. Keep a screenshot or PDF copy of each review and scan as evidence of reasonable care.
 7. Set up regular dependency and security scans if server code is added.

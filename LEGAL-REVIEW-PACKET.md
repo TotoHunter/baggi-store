@@ -60,7 +60,7 @@
 - [ ] Keep Paystack Inline until a fresh full secret key is issued and tested.
 - [x] Replace browser-only demo auth with server-side accounts (v18).
 - [x] Add password reset, email verification and an account deletion/export path (v19).
-- [ ] Configure an outbound email provider so verification/reset links are delivered in production.
+- [x] Configure an outbound email provider so verification/reset links are delivered in production — private Google Apps Script HTTPS relay, verified live on 2026-11-29.
 
 ## 7. Evidence log
 
@@ -71,5 +71,7 @@
 | 2026-11-29 | Policy pages published | Live | Footer links on every page |
 | 2026-11-29 | Breach runbook | Drafted with known contacts | `BREACH-RESPONSE.md` |
 | 2026-11-29 | Durable storage | Live `storage.durable=true`; order write/read + token 404 verified | `/api/health`, `DEPLOY.md` §4 |
+| 2026-11-29 | Account email relay | Signup `verificationSent:true`; verification and reset mail arrived in Gmail; wrong secret rejected; test account deleted | Gmail search, `DEPLOY.md` §3 |
+| 2026-11-29 | Public page smoke test | 49/50 HTML pages `200`; `admin.html` intentionally `404`; health and relay healthy | Live site, `/api/health` |
 
-**Next action:** book a one-time lawyer review and add the lawyer's findings to this packet.
+**Next action:** book a one-time lawyer review and add the lawyer's findings to this packet. See `NEXT-ACTIONS.md` for the consolidated handoff of every remaining blocker and the exact information still needed from the owner.
