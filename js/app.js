@@ -767,19 +767,6 @@
             );
           })
           .join("");
-
-      // Move the category bar into the sticky chrome so it sits directly under
-      // the header from the first pixel and never jumps while scrolling.
-      var headerHost = document.querySelector("[data-header]");
-      if (headerHost && !headerHost.querySelector(".category-bar")) {
-        var bar = document.createElement("div");
-        bar.className = "category-bar";
-        var inner = document.createElement("div");
-        inner.className = "container";
-        bar.appendChild(inner);
-        inner.appendChild(host);
-        headerHost.appendChild(bar);
-      }
     });
   }
 
