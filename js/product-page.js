@@ -21,6 +21,7 @@
   }
 
   function money(value) {
+    if (value === "on-request") return "Price on request";
     return "₦" + Number(value).toLocaleString("en-NG");
   }
 

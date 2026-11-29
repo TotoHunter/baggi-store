@@ -384,6 +384,17 @@
         "Curved brim and adjustable fit",
         "Ships as a blank cap from CJ"
       ]
+    },
+    "puffer-black": {
+      colours: palettes.jacket,
+      story:
+        "A black puffer shown here as a design preview. We have the image, but no verified CJ SKU, VID, price or size map yet, so this piece is confirmed on WhatsApp only. No paid CJ order is placed from this page.",
+      bullets: [
+        "Image preview of a black puffer jacket",
+        "Confirm price, sizes and availability on WhatsApp",
+        "No CJ SKU/VID supplied, so paid checkout is disabled",
+        "Electric-lime BAGGI accent is the brand pop colour"
+      ]
     }
   };
 })();

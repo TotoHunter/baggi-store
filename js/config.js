@@ -632,6 +632,22 @@ window.BAGGI_CONFIG = {
       featured: false,
       customizable: false,
       supplier: { type: "cj", sku: "CJBQ110108101AZ", vid: "1386867611375112192", costCny: 28, deliveryNgn: 6000, note: "CJ black adjustable blank cap, exact colour match", sizes: { "One size": { sku: "CJBQ110108101AZ", vid: "1386867611375112192" } } }
+    },
+    {
+      id: "puffer-black",
+      category: "outerwear",
+      name: "BAGGI Puffer",
+      variant: "Jet Black",
+      index: "03",
+      image: "puffer-black.jpg",
+      imageAlt: "Black puffer jacket streetwear portrait",
+      price: "on-request",
+      description:
+        "Image preview only. Price, sizes and stock are confirmed on WhatsApp; no paid CJ order is placed for this piece.",
+      featured: false,
+      customizable: false,
+      podPending: true,
+      supplier: { type: "none", note: "Image preview only - no CJ SKU/VID supplied. Paid checkout disabled; confirm on WhatsApp." }
     }
   ],
 
