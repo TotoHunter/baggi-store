@@ -384,9 +384,7 @@
       host.innerHTML =
         announcement +
         '<header class="site-header"><div class="container header-inner">' +
-        '<a class="wordmark" href="index.html" aria-label="' +
-        esc(brand.name) +
-        ' home">' +
+        '<a class="wordmark" href="index.html">' +
         wordmark() +
         "</a>" +
         '<nav class="main-nav" id="main-nav" aria-label="Main navigation">' +
@@ -401,7 +399,7 @@
         "</nav>" +
         '<div class="header-tools">' +
         '<span class="auth-slot" data-auth-slot></span>' +
-        '<a class="cart-link" href="cart.html" aria-label="Shopping bag">Bag <span class="cart-count" data-cart-count>0</span></a>' +
+        '<a class="cart-link" href="cart.html">Bag <span class="cart-count" data-cart-count>0</span></a>' +
         '<button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">' +
         '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg>' +
         "</button>" +
@@ -429,6 +427,12 @@
         '<a href="fit-advisor.html">Design yours</a>' +
         '<a href="about.html">Our story</a>' +
         '<a href="cart.html">Your bag</a>' +
+        "</div>" +
+        '<div class="footer-col"><h4>Legal</h4>' +
+        '<a href="privacy.html">Privacy policy</a>' +
+        '<a href="terms.html">Terms of service</a>' +
+        '<a href="refunds.html">Refunds &amp; returns</a>' +
+        '<a href="accessibility.html">Accessibility</a>' +
         "</div>" +
         '<div class="footer-col"><h4>Get in touch</h4>' +
         '<a target="_blank" rel="noreferrer" href="' + esc(waUrl("Hi " + brand.name + "! I have a question.")) + '">WhatsApp us</a>' +
@@ -985,6 +989,12 @@
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      var consent = document.getElementById("order-consent");
+      if (consent && !consent.checked) {
+        toast("Please agree to the terms and privacy policy before placing your order.");
+        consent.focus();
+        return;
+      }
       if (checkoutBlocked(cart)) {
         toast("A preview-only or unavailable item is in your bag. Refresh the page.");
         renderCheckout();
