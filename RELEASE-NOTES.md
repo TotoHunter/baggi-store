@@ -1,5 +1,13 @@
 # BAGGI — Release notes
 
+## Fix: category bar no longer jumps while scrolling the collection
+**Date:** 2026-11-29  
+**Build version:** `v24`
+
+- Watching the collection page while scrolling showed the category bar sliding up and parking under the sticky header. It is now `position: static`, so it stays with the page content and does not jump.
+- The header itself remains pinned at the top, and the three-line intro reserve keeps the bar at the same starting position on All and every category page.
+- No payment, currency or account changes. Asset cache-buster bumped from `v23` to `v24`.
+
 ## Fix: navigation bar no longer scrolls away on the collection
 **Date:** 2026-11-29  
 **Build version:** `v23`

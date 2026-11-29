@@ -1704,14 +1704,13 @@ p {
 
 /* Collection */
 .category-nav {
-  position: sticky;
-  top: 73px;
-  z-index: 20;
+  /* Keep the category bar in the page. Sticky made it jump up under the
+     header while scrolling the long collection page. */
+  position: static;
   margin-top: 24px;
   padding: 12px 0;
   border-bottom: 1px solid var(--border);
   background: color-mix(in oklab, var(--background) 92%, transparent);
-  backdrop-filter: blur(10px);
 }
 
 .category-link {
