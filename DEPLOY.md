@@ -86,25 +86,36 @@ Git. Important ones:
 - `CJ_API_BASE` and `CJ_RELAY_SECRET` as described above
 - `FRONTEND_ORIGIN=https://baggi-store.onrender.com`
 
-### Account email
+### Account email (configured and verified)
 
-Password-reset and email-verification links need an HTTPS delivery provider.
-Render blocks outbound SMTP ports 587 and 465, so use a webhook (for example a
-private Google Apps Script that calls `GmailApp.sendEmail`) rather than SMTP on
-Render.
+Password-reset and email-verification links are delivered by a **private Google
+Apps Script HTTPS relay** using `GmailApp.sendEmail` from `phpwo2@gmail.com`.
+Render blocks outbound SMTP ports 587 and 465, so SMTP does not work there; the
+Apps Script web app runs on Google's infrastructure and needs only an HTTPS POST
+from Render.
 
-- `EMAIL_WEBHOOK_URL` — an HTTPS webhook that accepts JSON
-  `{to, subject, text, html}` and returns any 2xx response.
-- `EMAIL_WEBHOOK_SECRET` — optional shared secret. When set, it is included as
-  `secret` in the JSON body so the webhook can reject unauthorised calls.
-- `PUBLIC_SITE_URL` — optional override for the link domain; otherwise the first
-  `FRONTEND_ORIGIN` value is used.
+- `EMAIL_WEBHOOK_URL` — the deployed Apps Script web app `/exec` URL. It accepts
+  JSON `{to, subject, text, html, secret}` and returns `{ok:true}` or an error.
+- `EMAIL_WEBHOOK_SECRET` — shared secret included as `secret` in the JSON body.
+  The script rejects requests with a missing/wrong secret. Keep this value only
+  in Render and in the Apps Script source, never in Git.
+- `PUBLIC_SITE_URL=https://baggi-store.onrender.com` — sets the link domain.
 
-SMTP variables are still supported for local/self-hosted runs, with short
-connection timeouts and a 465 fallback, but they do not work on Render. Until a
-provider is set, signup still works but no verification/reset email is sent in
-production, and the account menu shows a clear "email delivery is not
-configured" message when resending.
+The Apps Script project lives in the signed-in Google account at
+`https://script.google.com/home/projects/1Pz-R3rFlysvLJ_rjyFM1yCMDeEwjhra_TmxGguZ8bsm3eGa4dk2mgmP2/edit`.
+It is deployed as a web app: **Execute as: Me**, **Who has access: Anyone**,
+with a shared secret so arbitrary callers cannot send mail. If the deployment is
+ever lost, recreate `Code.gs` from the source in that project, redeploy, and
+update `EMAIL_WEBHOOK_URL` / `EMAIL_WEBHOOK_SECRET` in Render.
+
+Verified end to end on 2026-11-29: live signup returned
+`verificationSent:true` and `Verify your BAGGI email` arrived in Gmail;
+`POST /api/auth/reset-request` returned 200 and `Reset your BAGGI password`
+arrived in Gmail. Wrong-secret POSTs are rejected. Test accounts were deleted.
+
+SMTP variables remain set on Render for reference but are unused (the webhook
+takes priority in `server/services/email.js`). They are supported for
+local/self-hosted runs, with short connection timeouts and a 465 fallback.
 
 Free tier sleeps after ~15 minutes idle; the first request can take ~50s.
 Storage is ephemeral — see below.

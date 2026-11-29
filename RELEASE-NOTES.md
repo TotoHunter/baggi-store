@@ -11,10 +11,15 @@
 - `DELETE /api/auth/account` permanently deletes the account after password confirmation; sessions and tokens are removed and order records are kept with customer details anonymised.
 - Signed-in checkouts now link orders to the account.
 - Added rate limits for reset requests, token use and account actions.
-- Added `EMAIL_WEBHOOK_URL` / SMTP configuration for outbound mail; no provider is configured yet, so production mail is not being sent.
+- Added `EMAIL_WEBHOOK_URL` / SMTP configuration for outbound mail.
+
+### Account email delivery (completed 2026-11-29)
+- Render blocks outbound SMTP on 587/465, so account mail is sent through a private Google Apps Script HTTPS web app (`GmailApp.sendEmail` from `phpwo2@gmail.com`) with a shared-secret payload.
+- `EMAIL_WEBHOOK_URL` and `EMAIL_WEBHOOK_SECRET` are configured only in Render; the Apps Script source lives in the signed-in Google account.
+- Live verification: signup returned `verificationSent:true` and `Verify your BAGGI email` arrived in Gmail; `POST /api/auth/reset-request` returned 200 and `Reset your BAGGI password` arrived in Gmail. Wrong-secret calls are rejected. Test accounts were deleted.
 
 ### Migration note
-- Accounts created before v19 are treated as already verified; new accounts require verification once outbound email is configured.
+- Accounts created before v19 are treated as already verified; new accounts require email verification.
 
 ---
 
