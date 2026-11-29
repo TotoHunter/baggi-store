@@ -9,6 +9,8 @@
   var contact = cfg.contact;
   var copy = cfg.copy || {};
   var CART_KEY = "baggi_cart";
+  var USERS_KEY = "baggi_users";
+  var SESSION_KEY = "baggi_session";
   var removedCartCount = 0;
 
   function esc(value) {
@@ -107,6 +109,166 @@
     window.setTimeout(function () {
       el.remove();
     }, 2800);
+  }
+
+  /* ---------------- Accounts (local demo auth) ---------------- */
+  // NOTE: This is a browser-only demo account system. It is not secure and
+  // must not be used for real passwords, payments or customer data.
+  function hashPassword(value) {
+    var str = String(value || "");
+    var h = 5381;
+    for (var i = 0; i < str.length; i++) {
+      h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+    }
+    return "h" + h.toString(16);
+  }
+
+  function readUsers() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(USERS_KEY));
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveUsers(users) {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  }
+
+  function readSession() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(SESSION_KEY));
+      return raw && raw.email ? raw : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveSession(user) {
+    localStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify({ email: user.email, name: user.name })
+    );
+  }
+
+  function clearSession() {
+    localStorage.removeItem(SESSION_KEY);
+  }
+
+  function currentUser() {
+    var session = readSession();
+    if (!session) return null;
+    return (
+      readUsers().filter(function (user) {
+        return user.email === session.email;
+      })[0] || null
+    );
+  }
+
+  function authButtonMarkup() {
+    var user = currentUser();
+    if (user) {
+      return (
+        '<button class="auth-link is-signed-in" type="button" data-auth-open="account" aria-label="Account">' +
+        esc(user.name.split(" ")[0]) +
+        "</button>"
+      );
+    }
+    return (
+      '<button class="auth-link" type="button" data-auth-open="login">Sign in / Log in</button>'
+    );
+  }
+
+  function updateAuthButton() {
+    document.querySelectorAll("[data-auth-slot]").forEach(function (host) {
+      host.innerHTML = authButtonMarkup();
+    });
+  }
+
+  function renderAuthModal() {
+    if (document.querySelector("[data-auth-modal]")) return;
+    var modal = document.createElement("div");
+    modal.className = "auth-modal";
+    modal.setAttribute("data-auth-modal", "");
+    modal.hidden = true;
+    modal.innerHTML =
+      '<div class="auth-backdrop" data-auth-close></div>' +
+      '<div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">' +
+      '<button class="auth-close" type="button" data-auth-close aria-label="Close">&times;</button>' +
+      '<p class="eyebrow">BAGGI account</p>' +
+      '<div class="auth-tabs" role="tablist">' +
+      '<button class="auth-tab is-active" type="button" data-auth-tab="login" role="tab" aria-selected="true">Log in</button>' +
+      '<button class="auth-tab" type="button" data-auth-tab="signup" role="tab" aria-selected="false">Sign up</button>' +
+      "</div>" +
+      '<h2 class="auth-title display" id="auth-title">Welcome back.</h2>' +
+      '<form class="auth-form" data-auth-form="login">' +
+      '<label>Email<input type="email" name="email" required autocomplete="email"></label>' +
+      '<label>Password<input type="password" name="password" required autocomplete="current-password"></label>' +
+      '<button class="btn btn-primary auth-submit" type="submit">Log in</button>' +
+      "</form>" +
+      '<form class="auth-form" data-auth-form="signup" hidden>' +
+      '<label>Name<input type="text" name="name" required autocomplete="name"></label>' +
+      '<label>Email<input type="email" name="email" required autocomplete="email"></label>' +
+      '<label>Password<input type="password" name="password" required minlength="6" autocomplete="new-password"></label>' +
+      '<button class="btn btn-primary auth-submit" type="submit">Create account</button>' +
+      "</form>" +
+      '<div class="auth-account" data-auth-view="account" hidden>' +
+      '<p>Signed in as <strong data-auth-name></strong>.</p>' +
+      '<p>This account is saved in this browser only.</p>' +
+      '<button class="btn btn-outline" type="button" data-auth-logout>Log out</button>' +
+      "</div>" +
+      '<p class="auth-note">Local demo account. Do not use a real password — this is not secure authentication.</p>' +
+      "</div>";
+    document.body.appendChild(modal);
+  }
+
+  function setAuthView(view) {
+    var modal = document.querySelector("[data-auth-modal]");
+    if (!modal) return;
+    modal.querySelectorAll("[data-auth-form]").forEach(function (form) {
+      form.hidden = form.getAttribute("data-auth-form") !== view;
+    });
+    var account = modal.querySelector('[data-auth-view="account"]');
+    if (account) account.hidden = view !== "account";
+    var tabs = modal.querySelector(".auth-tabs");
+    if (tabs) tabs.hidden = view === "account";
+    modal.querySelectorAll("[data-auth-tab]").forEach(function (tab) {
+      var active = tab.getAttribute("data-auth-tab") === view;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    var title = modal.querySelector(".auth-title");
+    if (title) {
+      title.textContent =
+        view === "signup"
+          ? "Join BAGGI."
+          : view === "account"
+            ? "Your account."
+            : "Welcome back.";
+    }
+  }
+
+  function openAuth(view) {
+    renderAuthModal();
+    var modal = document.querySelector("[data-auth-modal]");
+    if (!modal) return;
+    var user = currentUser();
+    if (view === "account" && !user) view = "login";
+    if (view !== "account" && user) view = "account";
+    setAuthView(view);
+    var name = modal.querySelector("[data-auth-name]");
+    if (name && user) name.textContent = user.name;
+    modal.hidden = false;
+    document.body.classList.add("auth-open");
+    var input = modal.querySelector("form:not([hidden]) input");
+    if (input) input.focus();
+  }
+
+  function closeAuth() {
+    var modal = document.querySelector("[data-auth-modal]");
+    if (modal) modal.hidden = true;
+    document.body.classList.remove("auth-open");
   }
 
   /* ---------------- Cart ---------------- */
@@ -238,6 +400,7 @@
           .join("") +
         "</nav>" +
         '<div class="header-tools">' +
+        '<span class="auth-slot" data-auth-slot></span>' +
         '<a class="cart-link" href="cart.html" aria-label="Shopping bag">Bag <span class="cart-count" data-cart-count>0</span></a>' +
         '<button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">' +
         '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg>' +
@@ -291,6 +454,7 @@
     }
 
     renderCartCount();
+    updateAuthButton();
   }
 
   /* ---------------- Copy bindings ---------------- */
@@ -1033,6 +1197,33 @@
 
   /* ---------------- Global click handling ---------------- */
   document.addEventListener("click", function (e) {
+    var authOpen = e.target.closest("[data-auth-open]");
+    if (authOpen) {
+      openAuth(authOpen.getAttribute("data-auth-open") || "login");
+      return;
+    }
+
+    var authClose = e.target.closest("[data-auth-close]");
+    if (authClose) {
+      closeAuth();
+      return;
+    }
+
+    var authTab = e.target.closest("[data-auth-tab]");
+    if (authTab) {
+      setAuthView(authTab.getAttribute("data-auth-tab") || "login");
+      return;
+    }
+
+    var authLogout = e.target.closest("[data-auth-logout]");
+    if (authLogout) {
+      clearSession();
+      updateAuthButton();
+      closeAuth();
+      toast("Logged out.");
+      return;
+    }
+
     var add = e.target.closest("[data-add]");
     if (add) {
       var id = add.getAttribute("data-add");
@@ -1066,6 +1257,63 @@
       saveCart(c);
       renderCartPage();
     }
+  });
+
+  /* ---------------- Auth form handling ---------------- */
+  document.addEventListener("submit", function (e) {
+    var form = e.target.closest("[data-auth-form]");
+    if (!form) return;
+    e.preventDefault();
+
+    var type = form.getAttribute("data-auth-form");
+    var data = new FormData(form);
+    var email = String(data.get("email") || "").trim().toLowerCase();
+    var password = String(data.get("password") || "");
+    var users = readUsers();
+
+    if (type === "signup") {
+      var name = String(data.get("name") || "").trim();
+      if (!name || !/^\S+@\S+\.\S+$/.test(email) || password.length < 6) {
+        toast("Enter a name, valid email and 6+ character password.");
+        return;
+      }
+      var exists = users.some(function (user) {
+        return user.email === email;
+      });
+      if (exists) {
+        toast("That email already has an account. Log in instead.");
+        setAuthView("login");
+        return;
+      }
+      var newUser = {
+        name: name,
+        email: email,
+        password: hashPassword(password)
+      };
+      users.push(newUser);
+      saveUsers(users);
+      saveSession(newUser);
+      updateAuthButton();
+      closeAuth();
+      toast("Account created. Welcome, " + name.split(" ")[0] + ".");
+      return;
+    }
+
+    var match = users.filter(function (user) {
+      return user.email === email && user.password === hashPassword(password);
+    })[0];
+    if (!match) {
+      toast("Email or password is incorrect.");
+      return;
+    }
+    saveSession(match);
+    updateAuthButton();
+    closeAuth();
+    toast("Welcome back, " + match.name.split(" ")[0] + ".");
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeAuth();
   });
 
   /* ---------------- Init ---------------- */
