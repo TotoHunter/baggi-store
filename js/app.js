@@ -9,8 +9,6 @@
   var contact = cfg.contact;
   var copy = cfg.copy || {};
   var CART_KEY = "baggi_cart";
-  var USERS_KEY = "baggi_users";
-  var SESSION_KEY = "baggi_session";
   var removedCartCount = 0;
 
   function esc(value) {
@@ -112,59 +110,38 @@
     }, 2800);
   }
 
-  /* ---------------- Accounts (local demo auth) ---------------- */
-  // NOTE: This is a browser-only demo account system. It is not secure and
-  // must not be used for real passwords, payments or customer data.
-  function hashPassword(value) {
-    var str = String(value || "");
-    var h = 5381;
-    for (var i = 0; i < str.length; i++) {
-      h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
-    }
-    return "h" + h.toString(16);
-  }
-
-  function readUsers() {
-    try {
-      var raw = JSON.parse(localStorage.getItem(USERS_KEY));
-      return Array.isArray(raw) ? raw : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveUsers(users) {
-    localStorage.setItem(USERS_KEY, JSON.stringify(users));
-  }
-
-  function readSession() {
-    try {
-      var raw = JSON.parse(localStorage.getItem(SESSION_KEY));
-      return raw && raw.email ? raw : null;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function saveSession(user) {
-    localStorage.setItem(
-      SESSION_KEY,
-      JSON.stringify({ email: user.email, name: user.name })
-    );
-  }
-
-  function clearSession() {
-    localStorage.removeItem(SESSION_KEY);
-  }
+  /* ---------------- Accounts (server-side sessions) ---------------- */
+  // Passwords and sessions are handled by the API. The browser keeps only the
+  // HttpOnly session cookie set by the server, never a password or user list.
+  var account = null;
 
   function currentUser() {
-    var session = readSession();
-    if (!session) return null;
-    return (
-      readUsers().filter(function (user) {
-        return user.email === session.email;
-      })[0] || null
-    );
+    return account;
+  }
+
+  function authRequest(path, method, payload) {
+    return fetch(apiBase() + path, {
+      method: method || "GET",
+      credentials: "same-origin",
+      headers: payload ? { "Content-Type": "application/json" } : {},
+      body: payload ? JSON.stringify(payload) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: r.ok, status: r.status, data: data };
+      });
+    });
+  }
+
+  function restoreSession() {
+    return authRequest("/api/auth/me")
+      .then(function (res) {
+        account = res.ok && res.data && res.data.ok ? res.data.user : null;
+      })
+      .catch(function () { account = null; })
+      .then(function () {
+        updateAuthButton();
+        return account;
+      });
   }
 
   function authButtonMarkup() {
@@ -211,15 +188,15 @@
       '<form class="auth-form" data-auth-form="signup" hidden>' +
       '<label>Name<input type="text" name="name" required autocomplete="name"></label>' +
       '<label>Email<input type="email" name="email" required autocomplete="email"></label>' +
-      '<label>Password<input type="password" name="password" required minlength="6" autocomplete="new-password"></label>' +
+      '<label>Password<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>' +
       '<button class="btn btn-primary auth-submit" type="submit">Create account</button>' +
       "</form>" +
       '<div class="auth-account" data-auth-view="account" hidden>' +
       '<p>Signed in as <strong data-auth-name></strong>.</p>' +
-      '<p>This account is saved in this browser only.</p>' +
+      '<p>Your session is stored securely in a cookie on this device.</p>' +
       '<button class="btn btn-outline" type="button" data-auth-logout>Log out</button>' +
       "</div>" +
-      '<p class="auth-note">Local demo account. Do not use a real password — this is not secure authentication.</p>' +
+      '<p class="auth-note">Your password is stored as a one-way hash on our server. Sessions expire after 30 days.</p>' +
       "</div>";
     document.body.appendChild(modal);
   }
@@ -1241,10 +1218,14 @@
 
     var authLogout = e.target.closest("[data-auth-logout]");
     if (authLogout) {
-      clearSession();
-      updateAuthButton();
-      closeAuth();
-      toast("Logged out.");
+      authRequest("/api/auth/logout", "POST")
+        .catch(function () {})
+        .then(function () {
+          account = null;
+          updateAuthButton();
+          closeAuth();
+          toast("Logged out.");
+        });
       return;
     }
 
@@ -1293,47 +1274,45 @@
     var data = new FormData(form);
     var email = String(data.get("email") || "").trim().toLowerCase();
     var password = String(data.get("password") || "");
-    var users = readUsers();
+    var name = String(data.get("name") || "").trim();
 
-    if (type === "signup") {
-      var name = String(data.get("name") || "").trim();
-      if (!name || !/^\S+@\S+\.\S+$/.test(email) || password.length < 6) {
-        toast("Enter a name, valid email and 6+ character password.");
-        return;
-      }
-      var exists = users.some(function (user) {
-        return user.email === email;
+    if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 8 ||
+        (type === "signup" && !name)) {
+      toast("Enter a valid email and a password of at least 8 characters.");
+      return;
+    }
+
+    var button = form.querySelector("button[type=submit]");
+    if (button) { button.disabled = true; button.textContent = "Please wait…"; }
+
+    var isSignup = type === "signup";
+    var path = isSignup ? "/api/auth/signup" : "/api/auth/login";
+    var payload = isSignup
+      ? { name: name, email: email, password: password }
+      : { email: email, password: password };
+
+    authRequest(path, "POST", payload)
+      .then(function (res) {
+        if (!res.ok || !res.data || !res.data.ok) {
+          var message = (res.data && res.data.error) || "Could not sign in. Please try again.";
+          toast(message);
+          if (res.status === 409) setAuthView("login");
+          return;
+        }
+        account = res.data.user;
+        updateAuthButton();
+        closeAuth();
+        toast(isSignup
+          ? "Account created. Welcome, " + account.name.split(" ")[0] + "."
+          : "Welcome back, " + account.name.split(" ")[0] + ".");
+      })
+      .catch(function () { toast("Could not reach the server. Please try again."); })
+      .then(function () {
+        if (button) {
+          button.disabled = false;
+          button.textContent = isSignup ? "Create account" : "Log in";
+        }
       });
-      if (exists) {
-        toast("That email already has an account. Log in instead.");
-        setAuthView("login");
-        return;
-      }
-      var newUser = {
-        name: name,
-        email: email,
-        password: hashPassword(password)
-      };
-      users.push(newUser);
-      saveUsers(users);
-      saveSession(newUser);
-      updateAuthButton();
-      closeAuth();
-      toast("Account created. Welcome, " + name.split(" ")[0] + ".");
-      return;
-    }
-
-    var match = users.filter(function (user) {
-      return user.email === email && user.password === hashPassword(password);
-    })[0];
-    if (!match) {
-      toast("Email or password is incorrect.");
-      return;
-    }
-    saveSession(match);
-    updateAuthButton();
-    closeAuth();
-    toast("Welcome back, " + match.name.split(" ")[0] + ".");
   });
 
   document.addEventListener("keydown", function (e) {
@@ -1411,6 +1390,7 @@
     renderCartPage();
     renderCheckout();
     renderOrderStatus();
+    restoreSession();
   }
 
   if (document.readyState === "loading") {

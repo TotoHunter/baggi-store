@@ -8,8 +8,8 @@
 - Storefront: `https://baggi-store.onrender.com`, Docker web service on Render, repo `TotoHunter/baggi-store`.
 - Sells made-to-order clothing in Nigerian naira. Most items are fulfilled by CJ Dropshipping; design previews are WhatsApp-only.
 - Payments: Paystack Inline is live. Flutterwave, Stripe, PayPal, Palmpay transfer and WhatsApp confirmation are shown but unconfigured/demo.
-- Accounts: browser-only demo accounts in `localStorage`. No server-side account database. The modal and Terms disclose this.
-- Data collected: name, email, WhatsApp phone, delivery address, city, state, postcode, order details, basic host logs, cart and demo session in browser storage.
+- Accounts: real server-side accounts in Postgres since v18. Passwords are stored as scrypt hashes with a unique salt; sessions are random tokens in an HttpOnly SameSite cookie, with only the token's SHA-256 digest stored and a 30-day expiry.
+- Data collected: name, email, WhatsApp phone, delivery address, city, state, postcode, order details, basic host logs, cart, account credentials and the private tracking code in browser storage.
 - Recipients: Paystack, CJ Dropshipping, Render, WhatsApp/Meta, email provider, couriers.
 - Public policies: `privacy.html`, `terms.html`, `refunds.html`, `accessibility.html`.
 - Internal records: `COMPLIANCE.md`, `BREACH-RESPONSE.md`, `ASSET-LICENSES.md`.
@@ -21,7 +21,7 @@
 3. Is the liability limit in `terms.html` enforceable in the relevant jurisdictions?
 4. Are the made-to-order return exclusions and 7-day faulty-goods window acceptable?
 5. Do the product images being AI-assisted visuals and the "representative photo" wording need stronger disclosure?
-6. Is the browser-only demo account disclaimer sufficient, or should the feature be removed before taking real orders?
+6. Are the account Terms adequate now that accounts are real, including the 30-day session expiry, password handling and the lack of password reset?
 7. Are the payment disclosures and the personal Palmpay account details acceptable, or is a business account required?
 8. What breach-notification timelines and regulator contacts should replace the generic 72-hour wording in `BREACH-RESPONSE.md`?
 9. Does BAGGI need an accessibility statement beyond WCAG 2.1 AA, given the European Accessibility Act?
@@ -58,7 +58,8 @@
 - [ ] Upgrade or recreate the Free Postgres database before it expires on 2026-12-29.
 - [ ] Keep `CJ_SANDBOX=1` and `CJ_PAY_TYPE=3` until a funded CJ account and a real live payment are authorised.
 - [ ] Keep Paystack Inline until a fresh full secret key is issued and tested.
-- [ ] Replace browser-only demo auth before collecting sensitive customer data.
+- [x] Replace browser-only demo auth with server-side accounts (v18).
+- [ ] Add password reset, email verification and an account deletion/export path.
 
 ## 7. Evidence log
 

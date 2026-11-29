@@ -20,7 +20,7 @@
 | Accessibility | Lighthouse accessibility score 0.95; contrast and naming issues | Added `accessibility.html`; raised muted text contrast; fixed button/link accessible names; all 41 existing pages already had alt text and labelled inputs. |
 | Checkout consent | No explicit agreement checkbox | Added required-by-JS consent checkbox linking Terms and Privacy. |
 | Payments | Card data handled by Paystack; no local card storage | Kept Paystack integration; added explicit statement that card details are never stored by BAGGI. |
-| Accounts | Demo auth stores a local hash in the browser | Kept feature but clearly labelled as a browser-only demo in the modal and Terms; no real passwords should be used. |
+| Accounts | Demo auth stored a weak hash in browser localStorage | Replaced with server-side accounts: scrypt + salt password hashes in Postgres, random tokens with only their SHA-256 digest stored, HttpOnly SameSite session cookie, 30-day expiry, and rate limits on signup/login. |
 | Marketing | No newsletter or messaging list | No opt-in collection added; policy states no marketing without consent. |
 | User content | No user posting feature | No moderation burden currently; noted for future features. |
 | Third parties | No external scripts or web fonts | System font stack only; no third-party JS on the site. |
@@ -28,7 +28,7 @@
 | Order access | Order status was readable by anyone with an order ID | Added a private per-order tracking token; status endpoints now return 404 without it. |
 | Webhook verification | Only Paystack checked the paid amount | Added amount and currency checks for Flutterwave, Stripe and PayPal; added durable fulfilment claims to block duplicate supplier orders. |
 | Order records | Orders were stored in an ephemeral container file | Added a Postgres adapter via `DATABASE_URL` with legacy-file migration; file fallback is explicitly non-durable. |
-| Abuse | Checkout and status endpoints had no rate limits | Added per-IP rate limits (10 checkouts / 10 minutes, 30 status checks / minute). |
+| Abuse | Checkout and status endpoints had no rate limits | Added per-IP rate limits (10 checkouts / 10 minutes, 30 status checks / minute, 5 signups / hour, 10 logins / 10 minutes) plus an Origin check on state-changing API calls. |
 | Admin tooling | `admin.html` was publicly reachable | Excluded admin pages and scripts from the production Docker image. |
 
 ## Verification performed
@@ -42,7 +42,7 @@
 1. Have a qualified lawyer review the policies for the countries where you actually sell.
 2. Upgrade or recreate the Free Postgres database before it expires on 2026-12-29; order records would otherwise be lost.
 3. Confirm whether a business name/company registration and a business bank account should replace the personal Palmpay account shown at checkout.
-4. Replace the browser-only demo accounts with a real auth provider before collecting sensitive customer data.
+4. Offer password reset and email verification, and add account deletion/export on request.
 5. Keep a screenshot or PDF copy of each review and scan as evidence of reasonable care.
 6. Set up regular dependency and security scans if server code is added.
 7. Consider cyber liability insurance.

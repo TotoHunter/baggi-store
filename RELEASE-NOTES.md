@@ -1,5 +1,22 @@
 # BAGGI — Release notes
 
+## Official change: Real server-side accounts
+**Date:** 2026-11-29  
+**Build version:** `v18`
+
+### What shipped
+- Replaced the browser-only demo accounts with real accounts stored in Postgres.
+- Passwords are hashed with scrypt and a unique random salt; no plain-text password is stored.
+- Signing in sets an HttpOnly, SameSite session cookie. Only the token's SHA-256 digest is stored, and sessions expire after 30 days.
+- Added `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout` and `GET /api/auth/me`.
+- Added rate limits (5 signups/hour, 10 logins/10 minutes) and an Origin check on state-changing API requests.
+- Updated Terms and Privacy so they no longer describe demo accounts.
+
+### Migration note
+- Old demo accounts existed only in browser localStorage and cannot be transferred. Existing visitors need to create a new account once.
+
+---
+
 ## Official change: Server hardening and private order tracking
 **Date:** 2026-11-29  
 **Build version:** `v17`

@@ -9,6 +9,7 @@ const crypto = require("crypto");
 const payments = require("./services/payments");
 const cj = require("./services/cj");
 const storage = require("./services/storage");
+const auth = require("./services/auth");
 const vm = require("vm");
 
 /* Load the same config.js the browser uses, so the server can price orders
@@ -113,7 +114,8 @@ app.use(
   cors({
     origin: process.env.FRONTEND_ORIGIN
       ? process.env.FRONTEND_ORIGIN.split(",")
-      : "*"
+      : true, // reflect the request origin so credentialed cookies are allowed
+    credentials: true
   })
 );
 app.use(
@@ -124,6 +126,22 @@ app.use(
     }
   })
 );
+
+/* Accounts and checkout use cookie-based sessions. Reject state-changing API
+   requests whose Origin does not match this site, so another site cannot drive
+   a signed-in browser. Webhook paths are exempt (providers do not send Origin). */
+app.use("/api", function (req, res, next) {
+  if (!["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) return next();
+  const origin = req.get("origin");
+  if (!origin) return next();
+  let sameOrigin = false;
+  try { sameOrigin = new URL(origin).host === req.get("host"); } catch (err) { /* invalid origin */ }
+  if (sameOrigin) return next();
+  const allowed = String(process.env.FRONTEND_ORIGIN || "")
+    .split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+  if (allowed.includes(origin)) return next();
+  return res.status(403).json({ error: "Invalid request origin." });
+});
 
 /* ---------- Small in-memory rate limiter ---------- */
 const rateBuckets = new Map();
@@ -145,8 +163,10 @@ function rateLimit(label, max, windowMs) {
 }
 const checkoutLimiter = rateLimit("checkout", 10, 10 * 60 * 1000);
 const statusLimiter = rateLimit("status", 30, 60 * 1000);
+const signupLimiter = rateLimit("signup", 5, 60 * 60 * 1000);
+const loginLimiter = rateLimit("login", 10, 10 * 60 * 1000);
 setInterval(function () {
-  const cutoff = Date.now() - 10 * 60 * 1000;
+  const cutoff = Date.now() - 60 * 60 * 1000;
   for (const [key, bucket] of rateBuckets) {
     if (bucket.start < cutoff) rateBuckets.delete(key);
   }
@@ -169,6 +189,75 @@ function newOrderId() {
   return "VTX-" + Date.now().toString(36).toUpperCase() + "-" +
     Math.random().toString(36).slice(2, 6).toUpperCase();
 }
+
+/* ---------- Accounts (server-side sessions) ---------- */
+app.post("/api/auth/signup", signupLimiter, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const name = String(body.name || "").trim().slice(0, 80);
+    const email = String(body.email || "").trim().toLowerCase().slice(0, 120);
+    const password = String(body.password || "");
+    if (!name || !/^\S+@\S+\.\S+$/.test(email) || password.length < 8) {
+      return res.status(400).json({
+        error: "Enter a name, a valid email and a password of at least 8 characters."
+      });
+    }
+    const user = await storage.createUser({
+      id: crypto.randomBytes(16).toString("hex"),
+      name: name,
+      email: email,
+      passwordHash: auth.hashPassword(password),
+      createdAt: new Date().toISOString()
+    });
+    if (!user) {
+      return res.status(409).json({ error: "That email already has an account. Log in instead." });
+    }
+    auth.setCookie(res, await auth.issueSession(user.id));
+    res.json({ ok: true, user: auth.publicUser(user) });
+  } catch (err) {
+    console.error("signup error", err);
+    res.status(500).json({ error: "Could not create account." });
+  }
+});
+
+app.post("/api/auth/login", loginLimiter, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const email = String(body.email || "").trim().toLowerCase();
+    const password = String(body.password || "");
+    const user = await storage.findUserByEmail(email);
+    if (!user || !auth.verifyPassword(password, user.passwordHash)) {
+      return res.status(401).json({ error: "Email or password is incorrect." });
+    }
+    auth.setCookie(res, await auth.issueSession(user.id));
+    res.json({ ok: true, user: auth.publicUser(user) });
+  } catch (err) {
+    console.error("login error", err);
+    res.status(500).json({ error: "Could not log in." });
+  }
+});
+
+app.post("/api/auth/logout", async (req, res) => {
+  try {
+    const token = auth.readToken(req);
+    if (token) await storage.deleteSession(auth.tokenHash(token));
+  } catch (err) {
+    console.error("logout error", err);
+  }
+  auth.clearCookie(res);
+  res.json({ ok: true });
+});
+
+app.get("/api/auth/me", statusLimiter, async (req, res) => {
+  try {
+    const user = await auth.currentUser(req);
+    if (!user) return res.status(401).json({ error: "Not signed in." });
+    res.json({ ok: true, user });
+  } catch (err) {
+    console.error("session lookup error", err);
+    res.status(500).json({ error: "Could not check session." });
+  }
+});
 
 /* ---------- Health ---------- */
 app.get("/api/health", (req, res) => {

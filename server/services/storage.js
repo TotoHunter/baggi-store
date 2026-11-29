@@ -1,8 +1,8 @@
-/* Order storage adapter.
-   - With DATABASE_URL: orders and fulfilment claims live in Postgres, so they
-     survive container restarts and deploys.
-   - Without DATABASE_URL: the legacy JSON file is used. This is a development
-     fallback only; Render's free tier filesystem is ephemeral.
+/* Order, account and session storage adapter.
+   - With DATABASE_URL: orders, fulfilment claims, users and sessions live in
+     Postgres, so they survive container restarts and deploys.
+   - Without DATABASE_URL: JSON files are used. This is a development fallback
+     only; Render's free tier filesystem is ephemeral.
    Fulfilment claims are atomic in both backends so a retried webhook cannot
    place a duplicate supplier order. */
 const fs = require("fs");
@@ -11,6 +11,8 @@ const crypto = require("crypto");
 
 const DATA_DIR = path.join(__dirname, "..", "data");
 const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
+const USERS_FILE = path.join(DATA_DIR, "users.json");
+const SESSIONS_FILE = path.join(DATA_DIR, "sessions.json");
 const CLAIMS_DIR = path.join(DATA_DIR, "claims");
 
 let pool = null;
@@ -36,21 +38,24 @@ let backend = "file";
   }
 })();
 
-function readFileOrders() {
+function readJsonFile(file) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(ORDERS_FILE, "utf8"));
+    const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
     return Array.isArray(parsed) ? parsed : [];
   } catch (err) {
     return [];
   }
 }
 
-function writeFileOrders(orders) {
+function writeJsonFile(file, rows) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  const tmp = ORDERS_FILE + "." + process.pid + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(orders, null, 2));
-  fs.renameSync(tmp, ORDERS_FILE);
+  const tmp = file + "." + process.pid + ".tmp";
+  fs.writeFileSync(tmp, JSON.stringify(rows, null, 2));
+  fs.renameSync(tmp, file);
 }
+
+function readFileOrders() { return readJsonFile(ORDERS_FILE); }
+function writeFileOrders(orders) { writeJsonFile(ORDERS_FILE, orders); }
 
 async function init() {
   if (backend === "file") {
@@ -66,6 +71,16 @@ async function init() {
     "CREATE TABLE IF NOT EXISTS fulfillment_claims (" +
       "reference text PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now())"
   );
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS users (" +
+      "id text PRIMARY KEY, data jsonb NOT NULL, email text UNIQUE NOT NULL, " +
+      "created_at timestamptz NOT NULL DEFAULT now())"
+  );
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS sessions (" +
+      "token_hash text PRIMARY KEY, user_id text NOT NULL, " +
+      "created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL)"
+  );
   const existing = await pool.query("SELECT 1 FROM orders LIMIT 1");
   if (!existing.rowCount) {
     const legacy = readFileOrders();
@@ -74,6 +89,7 @@ async function init() {
   }
 }
 
+/* ---------- Orders ---------- */
 async function readOrders() {
   if (backend === "postgres") {
     const result = await pool.query("SELECT data FROM orders ORDER BY updated_at DESC");
@@ -120,8 +136,97 @@ async function claimFulfillment(reference) {
   }
 }
 
+/* ---------- Accounts ---------- */
+async function findUserByEmail(email) {
+  const key = String(email || "").trim().toLowerCase();
+  if (!key) return null;
+  if (backend === "postgres") {
+    const result = await pool.query("SELECT data FROM users WHERE email = $1", [key]);
+    return result.rowCount ? result.rows[0].data : null;
+  }
+  return readJsonFile(USERS_FILE).find(function (u) { return u.email === key; }) || null;
+}
+
+async function findUserById(id) {
+  if (!id) return null;
+  if (backend === "postgres") {
+    const result = await pool.query("SELECT data FROM users WHERE id = $1", [id]);
+    return result.rowCount ? result.rows[0].data : null;
+  }
+  return readJsonFile(USERS_FILE).find(function (u) { return u.id === id; }) || null;
+}
+
+/* Returns the created user, or null when the email is already registered. */
+async function createUser(user) {
+  if (!user || !user.id || !user.email) throw new Error("Invalid user record");
+  if (backend === "postgres") {
+    try {
+      await pool.query(
+        "INSERT INTO users (id, data, email) VALUES ($1, $2, $3)",
+        [user.id, JSON.stringify(user), String(user.email).toLowerCase()]
+      );
+      return user;
+    } catch (err) {
+      if (err.code === "23505") return null; // duplicate email
+      throw err;
+    }
+  }
+  const users = readJsonFile(USERS_FILE);
+  const email = String(user.email).toLowerCase();
+  if (users.some(function (u) { return u.email === email; })) return null;
+  users.push(user);
+  writeJsonFile(USERS_FILE, users);
+  return user;
+}
+
+async function createSession(session) {
+  if (!session || !session.tokenHash) throw new Error("Invalid session record");
+  if (backend === "postgres") {
+    await pool.query(
+      "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)",
+      [session.tokenHash, session.userId, session.expiresAt]
+    );
+    return;
+  }
+  const sessions = readJsonFile(SESSIONS_FILE);
+  sessions.push(session);
+  writeJsonFile(SESSIONS_FILE, sessions);
+}
+
+async function findSession(tokenHash) {
+  if (!tokenHash) return null;
+  if (backend === "postgres") {
+    const result = await pool.query(
+      "SELECT token_hash, user_id, expires_at FROM sessions WHERE token_hash = $1",
+      [tokenHash]
+    );
+    if (!result.rowCount) return null;
+    const row = result.rows[0];
+    return {
+      tokenHash: row.token_hash,
+      userId: row.user_id,
+      expiresAt: row.expires_at instanceof Date ? row.expires_at.toISOString() : row.expires_at
+    };
+  }
+  return readJsonFile(SESSIONS_FILE).find(function (s) { return s.tokenHash === tokenHash; }) || null;
+}
+
+async function deleteSession(tokenHash) {
+  if (!tokenHash) return;
+  if (backend === "postgres") {
+    await pool.query("DELETE FROM sessions WHERE token_hash = $1", [tokenHash]);
+    return;
+  }
+  const sessions = readJsonFile(SESSIONS_FILE).filter(function (s) { return s.tokenHash !== tokenHash; });
+  writeJsonFile(SESSIONS_FILE, sessions);
+}
+
 function status() {
   return { backend: backend, durable: backend === "postgres" };
 }
 
-module.exports = { init, readOrders, saveOrder, claimFulfillment, status };
+module.exports = {
+  init, readOrders, saveOrder, claimFulfillment, status,
+  findUserByEmail, findUserById, createUser,
+  createSession, findSession, deleteSession
+};
