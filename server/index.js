@@ -726,6 +726,14 @@ app.get("/api/orders/:id/supplier", statusLimiter, async (req, res) => {
   res.json(status);
 });
 
+/* ---------- Apple Pay domain verification ---------- */
+// Apple requires this file at /.well-known/ with a plain-text content type.
+app.get("/.well-known/apple-developer-merchantid-domain-association", function (req, res) {
+  res.set("Content-Type", "text/plain; charset=utf-8");
+  res.set("Cache-Control", "no-cache");
+  res.sendFile(path.join(__dirname, "..", ".well-known", "apple-developer-merchantid-domain-association"));
+});
+
 /* ---------- Static storefront ---------- */
 app.use(express.static(path.join(__dirname, "..")));
 
