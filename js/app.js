@@ -46,16 +46,20 @@
   function currencyControl() {
     var fx = window.BAGGI_CURRENCY;
     if (!fx) return "";
-    var options = fx.codes
-      .map(function (code) {
-        var meta = fx.meta(code);
-        return (
-          '<option value="' + code + '" title="' + esc(meta.label) + '"' +
-          (code === fx.get() ? " selected" : "") +
-          ">" + meta.flag + " " + code + "</option>"
-        );
-      })
-      .join("");
+    var options =
+      '<option value="auto" title="Follow your location"' +
+      (fx.isAuto() ? " selected" : "") +
+      ">🌍 Auto</option>" +
+      fx.codes
+        .map(function (code) {
+          var meta = fx.meta(code);
+          return (
+            '<option value="' + code + '" title="' + esc(meta.label) + '"' +
+            (!fx.isAuto() && code === fx.get() ? " selected" : "") +
+            ">" + meta.flag + " " + code + "</option>"
+          );
+        })
+        .join("");
     return (
       '<label class="currency-picker" title="' + esc(fx.note) + '">' +
       '<span class="currency-sr">Display currency</span>' +
@@ -77,7 +81,7 @@
       el.hidden = !fx.isForeign();
     });
     document.querySelectorAll("[data-currency-select]").forEach(function (el) {
-      el.value = fx.get();
+      el.value = fx.isAuto() ? "auto" : fx.get();
     });
   }
 

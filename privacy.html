@@ -6,10 +6,10 @@
     <title>Privacy Policy — BAGGI</title>
     <meta name="description" content="How BAGGI collects, uses, shares and protects your personal data.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141517'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23eaff00'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="css/styles.css?v=21">
-    <script src="js/config.js?v=21" defer></script>
-    <script src="js/currency.js?v=21" defer></script>
-    <script src="js/app.js?v=21" defer></script>
+    <link rel="stylesheet" href="css/styles.css?v=22">
+    <script src="js/config.js?v=22" defer></script>
+    <script src="js/currency.js?v=22" defer></script>
+    <script src="js/app.js?v=22" defer></script>
   </head>
   <body data-page="legal">
     <div data-header></div>
@@ -32,8 +32,8 @@
             <li><strong>Verification and reset links:</strong> a random one-time token is emailed to you when you sign up or reset your password. We store only a one-way hash of that token, and it expires after 24 hours (verification) or 1 hour (reset).</li>
             <li><strong>Session cookie:</strong> an HttpOnly cookie holding a random session token when you sign in. The token expires after 30 days and is deleted when you log out.</li>
             <li><strong>Browser storage:</strong> your shopping bag and the private tracking code for your most recent order. This stays in your browser.</li>
-            <li><strong>Display preference:</strong> the currency you pick from the header, or one we suggest from your region on a first visit, is saved in your browser's local storage.</li>
-            <li><strong>Region hint:</strong> to suggest a currency we make a one-off request to a public IP lookup service from your browser. The result is used only in your browser and is not stored on our servers.</li>
+            <li><strong>Display preference:</strong> by default the header follows your location. If you pick a currency yourself, that choice is saved in your browser's local storage until you select "Auto" again.</li>
+            <li><strong>Region hint:</strong> to suggest a currency we ask a public IP lookup service from your browser. Only the country is used, and the result is cached in your browser for up to 7 days; it is not stored on our servers.</li>
           </ul>
           <p>We do not ask for and do not store card numbers, bank PINs or other full payment credentials. Card payments are handled by Paystack.</p>
 
@@ -55,7 +55,7 @@
             <li><strong>Render</strong> — our hosting provider, to serve the website.</li>
             <li><strong>WhatsApp / Meta and our email provider</strong> — to communicate with you.</li>
             <li><strong>Delivery partners</strong> — only the details needed to get your parcel to you.</li>
-            <li><strong>ipwho.is</strong> — a public IP lookup service used from your browser to suggest a display currency. It receives your IP address for that request only; we do not keep the response on our servers.</li>
+            <li><strong>Public IP lookup services</strong> — <strong>ipwho.is</strong>, with fallbacks to <strong>ipapi.co</strong>, <strong>ipinfo.io</strong> and <strong>api.country.is</strong>. They are called from your browser, one after another until one answers, only to suggest a display currency. They receive your IP address for those requests; we do not keep the responses on our servers.</li>
             <li><strong>ExchangeRate-API (open.er-api.com)</strong> — provides daily reference exchange rates for the on-screen conversion. No personal data is sent to it.</li>
           </ul>
           <p>Some of these providers may process data outside Nigeria, including in China and the United States. We choose providers that offer reasonable security protections and only send the data needed for the service.</p>
@@ -64,7 +64,7 @@
           <p>Order and accounting records are kept for as long as needed for delivery, warranty, tax and legal purposes. Support messages are kept while we deal with your request and for a reasonable period afterwards. You can ask us to delete data that is no longer needed.</p>
 
           <h2>5. Cookies and storage</h2>
-          <p>We do not use advertising or tracking cookies. We use one necessary session cookie when you sign in, plus browser local storage for the shopping bag, the private tracking code issued with your order so you can check its status, and your display currency choice. You can change the currency at any time from the header, which overwrites the stored preference.</p>
+          <p>We do not use advertising or tracking cookies. We use one necessary session cookie when you sign in, plus browser local storage for the shopping bag, the private tracking code issued with your order so you can check its status, your display currency choice and the cached country hint used for automatic currency detection. You can change the currency at any time from the header, or select "Auto" to follow your location again.</p>
 
           <h2>6. Your rights</h2>
           <p>Subject to applicable law, you can ask to access, correct, delete or object to the use of your personal data, or withdraw consent where we rely on it. You can also complain to the Nigeria Data Protection Commission or your local regulator. You can export your account data or delete your account from the account menu on the site; deletion asks for your password and removes your account, sessions and tokens. Order and accounting records are retained with customer details anonymised. To make another request, email <a href="mailto:hello@baggiclothingco.com">hello@baggiclothingco.com</a> or message us on WhatsApp at <a href="https://wa.me/2349065694156">+234 906 569 4156</a>. We will respond within the time required by law and may ask for information to verify your identity.</p>

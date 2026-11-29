@@ -1,5 +1,17 @@
 # BAGGI — Release notes
 
+## Official change: automatic, location-based currency display
+**Date:** 2026-11-29  
+**Build version:** `v22`
+
+- The header now defaults to **🌍 Auto**: on a first visit the display currency follows the visitor's location instead of staying on NGN. The detected result is cached in the browser for 7 days, so the 49 storefront pages do not each make a lookup.
+- IP lookup tries `ipwho.is` first, then `ipapi.co`, `ipinfo.io` and `api.country.is`. A rate-limited or blocked provider no longer leaves a visitor on the wrong currency; browser locale and the last good value remain fallbacks.
+- Added a country → currency map for more regions and 13 more display currencies (XAF, INR, PKR, PHP, EGP, CNY, JPY, BRL, MXN, AED, MAD, TZS, UGX). Countries without a specific entry use USD as a familiar international default. Nigeria still resolves to NGN.
+- Picking a currency from the header still switches to a manual, remembered choice; selecting **Auto** clears it and resumes location detection. The v21 stuck-manual flag is cleared once for returning visitors.
+- Privacy policy now discloses the fallback lookup providers and the cached country hint.
+- **Display only:** all prices, cart totals, API values and Paystack charges remain in NGN. No keys, payment settings or sandbox flags changed.
+- Asset cache-buster bumped from `v21` to `v22` across all 49 storefront HTML pages.
+
 ## Official change: Apple Pay domain verified
 **Date:** 2026-11-29  
 **Commit:** `7727de3`
