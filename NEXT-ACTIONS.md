@@ -33,22 +33,18 @@ The Free Postgres database `baggi-store-db` expires on **2026-12-29**. The paid 
 
 ## Priority 2 — Legal entity (needs your identity, signature and payment)
 
-- Registration sheets are ready in `BUSINESS-SETUP-PACKET.md` section A.
-- **First decision needed:** business name (sole proprietorship) or limited liability company. An LTD is the safer fit because BAGGI takes customer money and contracts with a supplier.
-- Portal: `https://www.cac.gov.ng` or any registered CAC agent.
-- I cannot supply your legal name, date of birth, ID number, address, BVN or signature, and I cannot sign on your behalf.
+- **Entity choice is settled:** limited liability company (LTD), selected by the owner on 2026-11-29.
+- Registration sheets are in `BUSINESS-SETUP-PACKET.md` section A. An agent-ready packet is also prepared as `CAC-AGENT-HANDOFF.md` in this repo and as a printable PDF at `baggi-handoff/BAGGI-CAC-Agent-Packet.pdf` outside the repo. Identity fields are blank by design.
+- Portal: `https://www.cac.gov.ng` or a registered CAC agent. The agent has not been selected yet — that is your decision.
+- I cannot supply your legal name, date of birth, ID number, address, BVN or signature, and I cannot sign on your behalf. Give those directly to the agent; do not paste them into chat.
 
 ## Priority 3 — Payments and banking
 
-- **Paystack full secret:** the old `sk_live_...1618` was exposed and revoked. The restricted replacement cannot call the Paystack API, so Inline checkout is used (`PAYSTACK_USE_INLINE=1`) and works with the public key alone.
-  - **Walkthrough (owner chose this on 2026-11-29):**
-    1. Sign in at `https://dashboard.paystack.com` and switch the mode toggle to **Live** (not Test).
-    2. Open **Settings → API Keys** (or **Developers → API Keys**).
-    3. Under **Live keys**, confirm the exposed `sk_live_...1618` is revoked/deleted.
-    4. Choose **Generate new key / Create key** to issue a fresh full live secret key.
-    5. Copy it straight into **Render → baggi-store → Environment → `PAYSTACK_SECRET_KEY`**, save, rebuild and deploy. Never paste it in chat, Git, or a ticket.
-    6. Tell me it is set. I will switch `PAYSTACK_USE_INLINE=0`, redeploy, and verify a signed server-side test.
-  - Until that is done, Inline checkout with the public key remains live and working.
+- **Paystack key rotation (in progress on 2026-11-29):** the old `sk_live_...1618` was exposed and revoked. Inline checkout still works with the public key alone (`PAYSTACK_USE_INLINE=1`).
+  - The logged-in dashboard shows this account offers **restricted keys only** — there is no full legacy secret key to generate. I configured a new live restricted key with only `Transactions Write`/`Transactions Read` scopes, name `BAGGI Store Server 2026`, 12-month expiry.
+  - **Blocked on your Paystack password:** the dashboard shows a "Verification required" dialog. Type your Paystack password into that open dialog yourself — do not send it in chat. I will not handle or store it.
+  - Once the key is created I will: test it against Paystack's live `transaction/initialize` API with a ₦1 non-charging request, store the token only in a local temp file, put it straight into **Render → baggi-store → Environment → `PAYSTACK_SECRET_KEY`**, then set `PAYSTACK_USE_INLINE=0`, redeploy and verify a signed server-side checkout.
+  - If the restricted key cannot initialize transactions, Inline stays enabled rather than breaking checkout.
 - **Business bank account:** required after CAC registration. The checkout currently shows a personal Palmpay account in `js/config.js`. Once you have business account details, I can replace them and update `terms.html` / `privacy.html` with the registered legal entity name.
 
 ## Priority 4 — Insurance (needs quotes and payment)
@@ -78,10 +74,9 @@ The Free Postgres database `baggi-store-db` expires on **2026-12-29**. The paid 
 
 ## Minimum I need from you to go further
 
-1. **Entity choice:** business name or LTD.
-2. **Whether to pre-fill forms** with your identity details, or hand the packet straight to an agent (recommended — less sensitive data in chat).
-3. **Paystack:** log in and add the new full secret key in Render, or ask me to walk you through it.
-4. **Explicit approval** before any payment, insurance binding, lawyer engagement or CJ funding.
-5. **Real CJ SKU/VID** for any staged concept you want made payable.
+1. **Paystack password:** enter it in the open dashboard dialog so the restricted key can be created. Nothing else can proceed on item 1 until then.
+2. **CAC agent:** choose a registered agent and send them `baggi-handoff/BAGGI-CAC-Agent-Packet.pdf` (or `CAC-AGENT-HANDOFF.md`). Give them your ID, signature and fee directly — not in chat.
+3. **Explicit approval** before any payment, insurance binding, lawyer engagement or CJ funding.
+4. **Real CJ SKU/VID** for any staged concept you want made payable.
 
 Everything else I can prepare, verify, document and deploy without you.

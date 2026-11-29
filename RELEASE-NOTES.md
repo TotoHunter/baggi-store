@@ -7,6 +7,7 @@
 - `npm audit --omit=dev --audit-level=high` now reports zero vulnerabilities.
 - Added a weekly GitHub Actions dependency scan at `.github/workflows/dependency-audit.yml`.
 - Added `server/tools/backup-db.js` for repeatable Postgres backups ahead of the Free database expiry on 2026-12-29. A first backup was taken on 2026-11-29 and stored outside the Git repo with restricted permissions.
+- Prepared an agent-ready CAC registration packet (`CAC-AGENT-HANDOFF.md` and a printable PDF in `baggi-handoff/`) with all identity fields blank for the owner to complete directly with a registered agent.
 
 ## Official change: Account recovery and data controls
 **Date:** 2026-11-29  
