@@ -3301,3 +3301,50 @@ body.auth-open {
     font-size: 12px;
   }
 }
+
+/* Account verification, reset and data controls */
+.auth-verify-banner {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 180, 80, 0.35);
+  border-radius: 4px;
+  color: #ffd08a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.auth-verify-banner[hidden],
+.auth-delete-form[hidden] {
+  display: none;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  opacity: 0.8;
+}
+
+.auth-account-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-delete-form {
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.auth-delete-form p {
+  margin: 0 0 10px;
+}

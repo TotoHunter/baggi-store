@@ -95,11 +95,36 @@ async function currentUser(req) {
   return publicUser(user);
 }
 
+/* One-time verification and password-reset tokens. Only the digest is stored. */
+async function issueAccountToken(userId, kind, hours) {
+  const token = crypto.randomBytes(32).toString("hex");
+  await storage.createAccountToken({
+    tokenHash: tokenHash(token),
+    kind: kind,
+    userId: userId,
+    createdAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + hours * 60 * 60 * 1000).toISOString()
+  });
+  return token;
+}
+
+function isVerified(user) {
+  // Accounts created before verification existed are treated as verified so
+  // existing customers are not locked out.
+  return !user || user.emailVerified !== false;
+}
+
 function publicUser(user) {
-  return { id: user.id, name: user.name, email: user.email };
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    emailVerified: isVerified(user)
+  };
 }
 
 module.exports = {
   COOKIE, hashPassword, verifyPassword, tokenHash, readToken,
-  setCookie, clearCookie, issueSession, currentUser, publicUser
+  setCookie, clearCookie, issueSession, currentUser,
+  issueAccountToken, isVerified, publicUser
 };

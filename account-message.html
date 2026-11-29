@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Account — BAGGI</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Account confirmation from BAGGI.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141517'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23eaff00'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/styles.css?v=19">
+    <script src="js/config.js?v=19" defer></script>
+    <script src="js/app.js?v=19" defer></script>
+  </head>
+  <body data-page="account-message">
+    <div data-header></div>
+    <main>
+      <section class="page-section">
+        <div class="container legal-content">
+          <p class="eyebrow">BAGGI account</p>
+          <h1 class="page-title display" data-message-title>Email verification</h1>
+          <div data-message-result></div>
+          <p><a class="btn btn-primary" href="/">Continue shopping</a></p>
+        </div>
+      </section>
+    </main>
+    <div data-footer></div>
+    <script>
+      (function () {
+        var ok = new URLSearchParams(window.location.search).get("ok") === "1";
+        var title = document.querySelector("[data-message-title]");
+        var host = document.querySelector("[data-message-result]");
+        if (title) title.textContent = ok ? "Email verified." : "Link not valid.";
+        if (host) {
+          host.innerHTML = ok
+            ? '<div class="result-card"><p>Your email address has been confirmed. You can close this page.</p></div>'
+            : '<div class="result-card result-error"><p>This verification link is invalid or has expired. Sign in and request a new one from your account menu.</p></div>';
+        }
+      })();
+    </script>
+  </body>
+</html>

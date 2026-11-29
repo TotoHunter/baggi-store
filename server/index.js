@@ -10,6 +10,7 @@ const payments = require("./services/payments");
 const cj = require("./services/cj");
 const storage = require("./services/storage");
 const auth = require("./services/auth");
+const email = require("./services/email");
 const vm = require("vm");
 
 /* Load the same config.js the browser uses, so the server can price orders
@@ -165,6 +166,9 @@ const checkoutLimiter = rateLimit("checkout", 10, 10 * 60 * 1000);
 const statusLimiter = rateLimit("status", 30, 60 * 1000);
 const signupLimiter = rateLimit("signup", 5, 60 * 60 * 1000);
 const loginLimiter = rateLimit("login", 10, 10 * 60 * 1000);
+const resetLimiter = rateLimit("reset", 3, 60 * 60 * 1000);
+const tokenLimiter = rateLimit("token", 10, 60 * 60 * 1000);
+const accountLimiter = rateLimit("account", 5, 10 * 60 * 1000);
 setInterval(function () {
   const cutoff = Date.now() - 60 * 60 * 1000;
   for (const [key, bucket] of rateBuckets) {
@@ -195,25 +199,36 @@ app.post("/api/auth/signup", signupLimiter, async (req, res) => {
   try {
     const body = req.body || {};
     const name = String(body.name || "").trim().slice(0, 80);
-    const email = String(body.email || "").trim().toLowerCase().slice(0, 120);
+    const emailAddress = String(body.email || "").trim().toLowerCase().slice(0, 120);
     const password = String(body.password || "");
-    if (!name || !/^\S+@\S+\.\S+$/.test(email) || password.length < 8) {
+    if (!name || !/^\S+@\S+\.\S+$/.test(emailAddress) || password.length < 8) {
       return res.status(400).json({
         error: "Enter a name, a valid email and a password of at least 8 characters."
       });
     }
+    const verifyByEmail = email.configured();
     const user = await storage.createUser({
       id: crypto.randomBytes(16).toString("hex"),
       name: name,
-      email: email,
+      email: emailAddress,
       passwordHash: auth.hashPassword(password),
+      emailVerified: !verifyByEmail,
       createdAt: new Date().toISOString()
     });
     if (!user) {
       return res.status(409).json({ error: "That email already has an account. Log in instead." });
     }
+    let verificationSent = false;
+    if (verifyByEmail) {
+      try {
+        const token = await auth.issueAccountToken(user.id, "verify", 24);
+        verificationSent = await email.sendVerification(user, token);
+      } catch (err) {
+        console.error("verification email error", err.message);
+      }
+    }
     auth.setCookie(res, await auth.issueSession(user.id));
-    res.json({ ok: true, user: auth.publicUser(user) });
+    res.json({ ok: true, user: auth.publicUser(user), verificationSent: verificationSent });
   } catch (err) {
     console.error("signup error", err);
     res.status(500).json({ error: "Could not create account." });
@@ -223,9 +238,9 @@ app.post("/api/auth/signup", signupLimiter, async (req, res) => {
 app.post("/api/auth/login", loginLimiter, async (req, res) => {
   try {
     const body = req.body || {};
-    const email = String(body.email || "").trim().toLowerCase();
+    const emailAddress = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
-    const user = await storage.findUserByEmail(email);
+    const user = await storage.findUserByEmail(emailAddress);
     if (!user || !auth.verifyPassword(password, user.passwordHash)) {
       return res.status(401).json({ error: "Email or password is incorrect." });
     }
@@ -256,6 +271,140 @@ app.get("/api/auth/me", statusLimiter, async (req, res) => {
   } catch (err) {
     console.error("session lookup error", err);
     res.status(500).json({ error: "Could not check session." });
+  }
+});
+
+async function signedInUser(req, res) {
+  const publicUser = await auth.currentUser(req);
+  if (!publicUser) {
+    res.status(401).json({ error: "Not signed in." });
+    return null;
+  }
+  return storage.findUserById(publicUser.id);
+}
+
+app.post("/api/auth/reset-request", resetLimiter, async (req, res) => {
+  const message = { ok: true, message: "If that email has an account, a reset link has been sent." };
+  try {
+    const address = String((req.body || {}).email || "").trim().toLowerCase();
+    if (/^\S+@\S+\.\S+$/.test(address)) {
+      const user = await storage.findUserByEmail(address);
+      if (user) {
+        await storage.deleteAccountTokensForUser(user.id, "reset");
+        const token = await auth.issueAccountToken(user.id, "reset", 1);
+        await email.sendPasswordReset(user, token);
+      }
+    }
+  } catch (err) {
+    console.error("reset request error", err.message);
+  }
+  res.json(message);
+});
+
+app.post("/api/auth/reset-confirm", tokenLimiter, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const password = String(body.password || "");
+    if (password.length < 8) {
+      return res.status(400).json({ error: "Use a password of at least 8 characters." });
+    }
+    const record = await storage.consumeAccountToken(
+      auth.tokenHash(String(body.token || "")), "reset"
+    );
+    if (!record) {
+      return res.status(400).json({ error: "This reset link is invalid or has expired." });
+    }
+    const user = await storage.findUserById(record.userId);
+    if (!user) {
+      return res.status(400).json({ error: "This reset link is invalid or has expired." });
+    }
+    user.passwordHash = auth.hashPassword(password);
+    await storage.updateUser(user);
+    await storage.deleteSessionsForUser(user.id);
+    await storage.deleteAccountTokensForUser(user.id, "reset");
+    auth.clearCookie(res);
+    res.json({ ok: true, message: "Password updated. Please log in." });
+  } catch (err) {
+    console.error("reset confirm error", err);
+    res.status(500).json({ error: "Could not reset password." });
+  }
+});
+
+app.get("/api/auth/verify", tokenLimiter, async (req, res) => {
+  try {
+    const record = await storage.consumeAccountToken(
+      auth.tokenHash(String(req.query.token || "")), "verify"
+    );
+    if (!record) return res.redirect("/account-message.html?type=verify&ok=0");
+    const user = await storage.findUserById(record.userId);
+    if (user && !user.emailVerified) {
+      user.emailVerified = true;
+      await storage.updateUser(user);
+    }
+    return res.redirect("/account-message.html?type=verify&ok=1");
+  } catch (err) {
+    console.error("email verification error", err);
+    return res.redirect("/account-message.html?type=verify&ok=0");
+  }
+});
+
+app.post("/api/auth/verify-resend", accountLimiter, async (req, res) => {
+  try {
+    const user = await signedInUser(req, res);
+    if (!user) return;
+    if (!auth.isVerified(user)) {
+      await storage.deleteAccountTokensForUser(user.id, "verify");
+      const token = await auth.issueAccountToken(user.id, "verify", 24);
+      const sent = await email.sendVerification(user, token);
+      if (!sent) {
+        return res.status(503).json({ error: "Email delivery is not configured yet. Please contact support." });
+      }
+    }
+    res.json({ ok: true, message: "Verification email sent." });
+  } catch (err) {
+    console.error("verify resend error", err);
+    res.status(500).json({ error: "Could not send verification email." });
+  }
+});
+
+app.get("/api/auth/export", accountLimiter, async (req, res) => {
+  try {
+    const user = await signedInUser(req, res);
+    if (!user) return;
+    const orders = await storage.readOrders();
+    const mine = orders.filter(function (order) {
+      const emailMatch = order.customer &&
+        String(order.customer.email || "").toLowerCase() === user.email;
+      return order.userId === user.id || emailMatch;
+    });
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      account: auth.publicUser(user),
+      orders: mine
+    };
+    res.set("Content-Type", "application/json; charset=utf-8");
+    res.set("Content-Disposition", 'attachment; filename="baggi-account-export.json"');
+    res.send(JSON.stringify(payload, null, 2));
+  } catch (err) {
+    console.error("account export error", err);
+    res.status(500).json({ error: "Could not export your data." });
+  }
+});
+
+app.delete("/api/auth/account", accountLimiter, async (req, res) => {
+  try {
+    const user = await signedInUser(req, res);
+    if (!user) return;
+    const password = String((req.body || {}).password || "");
+    if (!auth.verifyPassword(password, user.passwordHash)) {
+      return res.status(401).json({ error: "Password is incorrect." });
+    }
+    await storage.deleteUser(user.id, user.email);
+    auth.clearCookie(res);
+    res.json({ ok: true, message: "Account deleted." });
+  } catch (err) {
+    console.error("account deletion error", err);
+    res.status(500).json({ error: "Could not delete your account." });
   }
 });
 
@@ -299,6 +448,7 @@ app.post("/api/checkout", checkoutLimiter, async (req, res) => {
       });
     }
 
+    const sessionUser = await auth.currentUser(req);
     const catalogSupplier = (CATALOG && CATALOG.supplier) || {};
     const rate = Number(process.env.EXCHANGE_RATE_CNY_TO_NGN) ||
       Number(catalogSupplier.exchangeRateToNgn) || 240;
@@ -311,6 +461,7 @@ app.post("/api/checkout", checkoutLimiter, async (req, res) => {
     const order = {
       id: newOrderId(),
       accessToken: crypto.randomBytes(24).toString("hex"),
+      userId: sessionUser ? sessionUser.id : null,
       createdAt: new Date().toISOString(),
       status: "pending_payment",
       items: enriched,

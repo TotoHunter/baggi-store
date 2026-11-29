@@ -180,10 +180,15 @@
       '<button class="auth-tab" type="button" data-auth-tab="signup" role="tab" aria-selected="false">Sign up</button>' +
       "</div>" +
       '<h2 class="auth-title display" id="auth-title">Welcome back.</h2>' +
+      '<p class="auth-verify-banner" data-auth-unverified hidden>' +
+      "Your email is not verified yet. " +
+      '<button type="button" class="link-button" data-auth-resend>Resend verification</button>' +
+      "</p>" +
       '<form class="auth-form" data-auth-form="login">' +
       '<label>Email<input type="email" name="email" required autocomplete="email"></label>' +
       '<label>Password<input type="password" name="password" required autocomplete="current-password"></label>' +
       '<button class="btn btn-primary auth-submit" type="submit">Log in</button>' +
+      '<button type="button" class="link-button" data-auth-forgot>Forgot password?</button>' +
       "</form>" +
       '<form class="auth-form" data-auth-form="signup" hidden>' +
       '<label>Name<input type="text" name="name" required autocomplete="name"></label>' +
@@ -191,12 +196,28 @@
       '<label>Password<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>' +
       '<button class="btn btn-primary auth-submit" type="submit">Create account</button>' +
       "</form>" +
+      '<form class="auth-form" data-auth-form="reset" hidden>' +
+      "<p>Enter your email and we’ll send a one-time reset link.</p>" +
+      '<label>Email<input type="email" name="email" required autocomplete="email"></label>' +
+      '<button class="btn btn-primary auth-submit" type="submit">Send reset link</button>' +
+      '<button type="button" class="link-button" data-auth-back>Back to log in</button>' +
+      "</form>" +
       '<div class="auth-account" data-auth-view="account" hidden>' +
       '<p>Signed in as <strong data-auth-name></strong>.</p>' +
-      '<p>Your session is stored securely in a cookie on this device.</p>' +
+      '<p data-auth-verified-note>Your email is verified.</p>' +
+      '<div class="auth-account-actions">' +
+      '<button class="btn btn-outline" type="button" data-auth-export>Export my data</button>' +
+      '<button class="btn btn-outline" type="button" data-auth-delete-toggle>Delete account</button>' +
+      "</div>" +
+      '<form class="auth-form auth-delete-form" data-auth-form="delete" hidden>' +
+      "<p>Enter your password to confirm permanent deletion.</p>" +
+      '<label>Password<input type="password" name="password" required autocomplete="current-password"></label>' +
+      '<button class="btn btn-primary auth-submit" type="submit">Permanently delete</button>' +
+      '<button type="button" class="link-button" data-auth-delete-cancel>Cancel</button>' +
+      "</form>" +
       '<button class="btn btn-outline" type="button" data-auth-logout>Log out</button>' +
       "</div>" +
-      '<p class="auth-note">Your password is stored as a one-way hash on our server. Sessions expire after 30 days.</p>' +
+      '<p class="auth-note">Your password is stored as a one-way hash on our server. Sessions expire after 30 days. After deletion, order records are kept for accounting with personal details removed.</p>' +
       "</div>";
     document.body.appendChild(modal);
   }
@@ -204,13 +225,14 @@
   function setAuthView(view) {
     var modal = document.querySelector("[data-auth-modal]");
     if (!modal) return;
+    var user = currentUser();
     modal.querySelectorAll("[data-auth-form]").forEach(function (form) {
       form.hidden = form.getAttribute("data-auth-form") !== view;
     });
     var account = modal.querySelector('[data-auth-view="account"]');
     if (account) account.hidden = view !== "account";
     var tabs = modal.querySelector(".auth-tabs");
-    if (tabs) tabs.hidden = view === "account";
+    if (tabs) tabs.hidden = view === "account" || view === "reset";
     modal.querySelectorAll("[data-auth-tab]").forEach(function (tab) {
       var active = tab.getAttribute("data-auth-tab") === view;
       tab.classList.toggle("is-active", active);
@@ -223,7 +245,19 @@
           ? "Join BAGGI."
           : view === "account"
             ? "Your account."
-            : "Welcome back.";
+            : view === "reset"
+              ? "Reset password."
+              : "Welcome back.";
+    }
+    var banner = modal.querySelector("[data-auth-unverified]");
+    if (banner) {
+      banner.hidden = !(view === "account" && user && user.emailVerified === false);
+    }
+    var verifiedNote = modal.querySelector("[data-auth-verified-note]");
+    if (verifiedNote && user) {
+      verifiedNote.textContent = user.emailVerified === false
+        ? "Your email is not verified yet."
+        : "Your email is verified.";
     }
   }
 
@@ -1053,6 +1087,7 @@
 
     fetch(endpoint, {
       method: "POST",
+      credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     })
@@ -1229,6 +1264,73 @@
       return;
     }
 
+    var authForgot = e.target.closest("[data-auth-forgot]");
+    if (authForgot) {
+      setAuthView("reset");
+      return;
+    }
+
+    var authBack = e.target.closest("[data-auth-back]");
+    if (authBack) {
+      setAuthView("login");
+      return;
+    }
+
+    var authResend = e.target.closest("[data-auth-resend]");
+    if (authResend) {
+      authResend.disabled = true;
+      authRequest("/api/auth/verify-resend", "POST")
+        .then(function (res) {
+          toast((res.data && (res.data.message || res.data.error)) ||
+            "Could not send verification email.");
+        })
+        .catch(function () { toast("Could not reach the server."); })
+        .then(function () { authResend.disabled = false; });
+      return;
+    }
+
+    var authExport = e.target.closest("[data-auth-export]");
+    if (authExport) {
+      authExport.disabled = true;
+      fetch(apiBase() + "/api/auth/export", { credentials: "same-origin" })
+        .then(function (r) {
+          if (!r.ok) throw new Error("export failed");
+          return r.blob();
+        })
+        .then(function (blob) {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "baggi-account-export.json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          toast("Your data has been downloaded.");
+        })
+        .catch(function () { toast("Could not export your data."); })
+        .then(function () { authExport.disabled = false; });
+      return;
+    }
+
+    var authDeleteToggle = e.target.closest("[data-auth-delete-toggle]");
+    if (authDeleteToggle) {
+      var deleteForm = document.querySelector('[data-auth-form="delete"]');
+      if (deleteForm) {
+        deleteForm.hidden = false;
+        var first = deleteForm.querySelector("input");
+        if (first) first.focus();
+      }
+      return;
+    }
+
+    var authDeleteCancel = e.target.closest("[data-auth-delete-cancel]");
+    if (authDeleteCancel) {
+      var openDeleteForm = document.querySelector('[data-auth-form="delete"]');
+      if (openDeleteForm) openDeleteForm.hidden = true;
+      return;
+    }
+
     var add = e.target.closest("[data-add]");
     if (add) {
       var id = add.getAttribute("data-add");
@@ -1275,6 +1377,50 @@
     var email = String(data.get("email") || "").trim().toLowerCase();
     var password = String(data.get("password") || "");
     var name = String(data.get("name") || "").trim();
+    var button = form.querySelector("button[type=submit]");
+    var originalLabel = button ? button.textContent : "";
+
+    function busy() { if (button) { button.disabled = true; button.textContent = "Please wait…"; } }
+    function ready() { if (button) { button.disabled = false; button.textContent = originalLabel; } }
+
+    if (type === "reset") {
+      if (!/^\S+@\S+\.\S+$/.test(email)) {
+        toast("Enter a valid email address.");
+        return;
+      }
+      busy();
+      authRequest("/api/auth/reset-request", "POST", { email: email })
+        .then(function (res) {
+          toast((res.data && (res.data.message || res.data.error)) ||
+            "If that email has an account, a reset link has been sent.");
+          if (res.ok) setAuthView("login");
+        })
+        .catch(function () { toast("Could not reach the server."); })
+        .then(ready);
+      return;
+    }
+
+    if (type === "delete") {
+      if (!password) {
+        toast("Enter your password to confirm deletion.");
+        return;
+      }
+      busy();
+      authRequest("/api/auth/account", "DELETE", { password: password })
+        .then(function (res) {
+          if (!res.ok || !res.data || !res.data.ok) {
+            toast((res.data && res.data.error) || "Could not delete your account.");
+            return;
+          }
+          account = null;
+          updateAuthButton();
+          closeAuth();
+          toast("Your account has been deleted.");
+        })
+        .catch(function () { toast("Could not reach the server."); })
+        .then(ready);
+      return;
+    }
 
     if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 8 ||
         (type === "signup" && !name)) {
@@ -1282,8 +1428,7 @@
       return;
     }
 
-    var button = form.querySelector("button[type=submit]");
-    if (button) { button.disabled = true; button.textContent = "Please wait…"; }
+    busy();
 
     var isSignup = type === "signup";
     var path = isSignup ? "/api/auth/signup" : "/api/auth/login";
@@ -1305,12 +1450,49 @@
         toast(isSignup
           ? "Account created. Welcome, " + account.name.split(" ")[0] + "."
           : "Welcome back, " + account.name.split(" ")[0] + ".");
+        if (isSignup && account.emailVerified === false) {
+          toast("Check your email to verify your address.");
+        }
       })
       .catch(function () { toast("Could not reach the server. Please try again."); })
-      .then(function () {
-        if (button) {
-          button.disabled = false;
-          button.textContent = isSignup ? "Create account" : "Log in";
+      .then(ready);
+  });
+
+  /* ---------------- Password reset page ---------------- */
+  document.addEventListener("submit", function (e) {
+    var form = e.target.closest("[data-reset-form]");
+    if (!form) return;
+    e.preventDefault();
+    var token = String(new URLSearchParams(window.location.search).get("token") || "");
+    var password = String(new FormData(form).get("password") || "");
+    var host = document.querySelector("[data-reset-result]");
+    if (host) host.hidden = false;
+    if (!token || password.length < 8) {
+      if (host) {
+        host.innerHTML = '<div class="result-card result-error"><p class="eyebrow">Check details</p>' +
+          "<p>Use a password of at least 8 characters and open the link from your email.</p></div>";
+      }
+      return;
+    }
+    if (host) host.innerHTML = '<p class="eyebrow">Updating…</p>';
+    authRequest("/api/auth/reset-confirm", "POST", { token: token, password: password })
+      .then(function (res) {
+        var message = (res.data && (res.data.message || res.data.error)) ||
+          (res.ok ? "Password updated." : "Could not reset password.");
+        if (host) {
+          host.innerHTML =
+            '<div class="result-card' + (res.ok ? "" : " result-error") + '">' +
+            '<p class="eyebrow">' + (res.ok ? "Done" : "Not saved") + "</p>" +
+            "<p>" + esc(message) + "</p>" +
+            (res.ok ? '<p><a class="btn btn-primary" href="/">Continue to BAGGI</a></p>' : "") +
+            "</div>";
+        }
+        form.hidden = !res.ok;
+      })
+      .catch(function () {
+        if (host) {
+          host.innerHTML = '<div class="result-card result-error"><p class="eyebrow">Offline</p>' +
+            "<p>Could not reach the server.</p></div>";
         }
       });
   });

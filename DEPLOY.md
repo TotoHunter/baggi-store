@@ -86,6 +86,21 @@ Git. Important ones:
 - `CJ_API_BASE` and `CJ_RELAY_SECRET` as described above
 - `FRONTEND_ORIGIN=https://baggi-store.onrender.com`
 
+### Account email (not configured yet)
+
+Password-reset and email-verification links need one of these setups:
+
+- `EMAIL_WEBHOOK_URL` — any HTTPS webhook that accepts JSON
+  `{to, subject, text, html}` (for example an automation service you control),
+  or
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, plus `SMTP_USER` / `SMTP_PASS` if your
+  provider requires authentication.
+
+Optional `PUBLIC_SITE_URL` overrides the link domain; otherwise the first
+`FRONTEND_ORIGIN` value is used. Until one of these is set, signup still works
+but no verification/reset email is sent in production, and the account menu
+shows a clear "email delivery is not configured" message when resending.
+
 Free tier sleeps after ~15 minutes idle; the first request can take ~50s.
 Storage is ephemeral — see below.
 

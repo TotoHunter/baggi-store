@@ -1,5 +1,23 @@
 # BAGGI — Release notes
 
+## Official change: Account recovery and data controls
+**Date:** 2026-11-29  
+**Build version:** `v19`
+
+### What shipped
+- Email verification on signup: one-time 24-hour token, only its hash stored, with a resend button in the account menu.
+- Password reset: `POST /api/auth/reset-request` and `POST /api/auth/reset-confirm`, with a one-time 1-hour token, new `reset-password.html` page, and all existing sessions invalidated on success.
+- `GET /api/auth/export` downloads your account and linked order records as JSON.
+- `DELETE /api/auth/account` permanently deletes the account after password confirmation; sessions and tokens are removed and order records are kept with customer details anonymised.
+- Signed-in checkouts now link orders to the account.
+- Added rate limits for reset requests, token use and account actions.
+- Added `EMAIL_WEBHOOK_URL` / SMTP configuration for outbound mail; no provider is configured yet, so production mail is not being sent.
+
+### Migration note
+- Accounts created before v19 are treated as already verified; new accounts require verification once outbound email is configured.
+
+---
+
 ## Official change: Real server-side accounts
 **Date:** 2026-11-29  
 **Build version:** `v18`

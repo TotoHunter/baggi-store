@@ -13,6 +13,7 @@ const DATA_DIR = path.join(__dirname, "..", "data");
 const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
 const USERS_FILE = path.join(DATA_DIR, "users.json");
 const SESSIONS_FILE = path.join(DATA_DIR, "sessions.json");
+const ACCOUNT_TOKENS_FILE = path.join(DATA_DIR, "account-tokens.json");
 const CLAIMS_DIR = path.join(DATA_DIR, "claims");
 
 let pool = null;
@@ -80,6 +81,12 @@ async function init() {
     "CREATE TABLE IF NOT EXISTS sessions (" +
       "token_hash text PRIMARY KEY, user_id text NOT NULL, " +
       "created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL)"
+  );
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS account_tokens (" +
+      "token_hash text PRIMARY KEY, kind text NOT NULL, user_id text NOT NULL, " +
+      "created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL, " +
+      "used_at timestamptz)"
   );
   const existing = await pool.query("SELECT 1 FROM orders LIMIT 1");
   if (!existing.rowCount) {
@@ -221,12 +228,169 @@ async function deleteSession(tokenHash) {
   writeJsonFile(SESSIONS_FILE, sessions);
 }
 
+async function deleteSessionsForUser(userId) {
+  if (!userId) return;
+  if (backend === "postgres") {
+    await pool.query("DELETE FROM sessions WHERE user_id = $1", [userId]);
+    return;
+  }
+  writeJsonFile(SESSIONS_FILE, readJsonFile(SESSIONS_FILE).filter(function (s) {
+    return s.userId !== userId;
+  }));
+}
+
+/* ---------- Account lifecycle and one-time tokens ---------- */
+function iso(value) {
+  if (!value) return null;
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
+async function updateUser(user) {
+  if (!user || !user.id) throw new Error("Invalid user record");
+  if (backend === "postgres") {
+    await pool.query("UPDATE users SET data = $1 WHERE id = $2", [JSON.stringify(user), user.id]);
+    return;
+  }
+  const users = readJsonFile(USERS_FILE);
+  const index = users.findIndex(function (u) { return u.id === user.id; });
+  if (index >= 0) users[index] = user;
+  writeJsonFile(USERS_FILE, users);
+}
+
+/* Deletes the account and its sessions/tokens. Orders are kept for accounting
+   records but their customer details are anonymised first. */
+async function deleteUser(userId, email) {
+  if (!userId) return;
+  if (backend === "postgres") {
+    await pool.query("DELETE FROM sessions WHERE user_id = $1", [userId]);
+    await pool.query("DELETE FROM account_tokens WHERE user_id = $1", [userId]);
+    await pool.query("DELETE FROM users WHERE id = $1", [userId]);
+  } else {
+    writeJsonFile(SESSIONS_FILE, readJsonFile(SESSIONS_FILE).filter(function (s) {
+      return s.userId !== userId;
+    }));
+    writeJsonFile(ACCOUNT_TOKENS_FILE, readJsonFile(ACCOUNT_TOKENS_FILE).filter(function (t) {
+      return t.userId !== userId;
+    }));
+    writeJsonFile(USERS_FILE, readJsonFile(USERS_FILE).filter(function (u) {
+      return u.id !== userId;
+    }));
+  }
+  await anonymizeOrdersForUser(userId, email);
+}
+
+async function createAccountToken(record) {
+  if (!record || !record.tokenHash || !record.kind || !record.userId) {
+    throw new Error("Invalid account token");
+  }
+  if (backend === "postgres") {
+    await pool.query(
+      "INSERT INTO account_tokens (token_hash, kind, user_id, expires_at) VALUES ($1, $2, $3, $4)",
+      [record.tokenHash, record.kind, record.userId, record.expiresAt]
+    );
+    return;
+  }
+  const tokens = readJsonFile(ACCOUNT_TOKENS_FILE);
+  tokens.push(record);
+  writeJsonFile(ACCOUNT_TOKENS_FILE, tokens);
+}
+
+function normalizeToken(row) {
+  if (!row) return null;
+  return {
+    tokenHash: row.token_hash || row.tokenHash,
+    kind: row.kind,
+    userId: row.user_id || row.userId,
+    createdAt: iso(row.created_at || row.createdAt),
+    expiresAt: iso(row.expires_at || row.expiresAt),
+    usedAt: iso(row.used_at || row.usedAt)
+  };
+}
+
+async function findAccountToken(tokenHash, kind) {
+  if (!tokenHash) return null;
+  if (backend === "postgres") {
+    const result = await pool.query(
+      "SELECT * FROM account_tokens WHERE token_hash = $1 AND kind = $2",
+      [tokenHash, kind]
+    );
+    return result.rowCount ? normalizeToken(result.rows[0]) : null;
+  }
+  const token = readJsonFile(ACCOUNT_TOKENS_FILE).find(function (t) {
+    return t.tokenHash === tokenHash && t.kind === kind;
+  });
+  return normalizeToken(token);
+}
+
+/* Atomically marks a valid, unused, unexpired token as used. */
+async function consumeAccountToken(tokenHash, kind) {
+  if (!tokenHash) return null;
+  if (backend === "postgres") {
+    const result = await pool.query(
+      "UPDATE account_tokens SET used_at = now() " +
+        "WHERE token_hash = $1 AND kind = $2 AND used_at IS NULL AND expires_at > now() " +
+        "RETURNING *",
+      [tokenHash, kind]
+    );
+    return result.rowCount ? normalizeToken(result.rows[0]) : null;
+  }
+  const tokens = readJsonFile(ACCOUNT_TOKENS_FILE);
+  const token = tokens.find(function (t) {
+    return t.tokenHash === tokenHash && t.kind === kind;
+  });
+  if (!token || token.usedAt || new Date(token.expiresAt).getTime() <= Date.now()) return null;
+  token.usedAt = new Date().toISOString();
+  writeJsonFile(ACCOUNT_TOKENS_FILE, tokens);
+  return normalizeToken(token);
+}
+
+async function deleteAccountTokensForUser(userId, kind) {
+  if (!userId) return;
+  if (backend === "postgres") {
+    if (kind) {
+      await pool.query("DELETE FROM account_tokens WHERE user_id = $1 AND kind = $2", [userId, kind]);
+    } else {
+      await pool.query("DELETE FROM account_tokens WHERE user_id = $1", [userId]);
+    }
+    return;
+  }
+  writeJsonFile(ACCOUNT_TOKENS_FILE, readJsonFile(ACCOUNT_TOKENS_FILE).filter(function (t) {
+    return t.userId !== userId || (kind && t.kind !== kind);
+  }));
+}
+
+async function anonymizeOrdersForUser(userId, email) {
+  const orders = await readOrders();
+  let changed = false;
+  const key = String(email || "").toLowerCase();
+  for (const order of orders) {
+    const matches = (userId && order.userId === userId) ||
+      (key && order.customer && String(order.customer.email || "").toLowerCase() === key);
+    if (!matches) continue;
+    order.customer = {
+      name: "Deleted account",
+      email: "deleted@example.invalid",
+      phone: "",
+      address: "",
+      city: "",
+      state: "",
+      postcode: ""
+    };
+    delete order.userId;
+    order.accountDeletedAt = new Date().toISOString();
+    changed = true;
+  }
+  if (changed) writeFileOrders(orders);
+}
+
 function status() {
   return { backend: backend, durable: backend === "postgres" };
 }
 
 module.exports = {
   init, readOrders, saveOrder, claimFulfillment, status,
-  findUserByEmail, findUserById, createUser,
-  createSession, findSession, deleteSession
+  findUserByEmail, findUserById, createUser, updateUser, deleteUser,
+  createSession, findSession, deleteSession, deleteSessionsForUser,
+  createAccountToken, findAccountToken, consumeAccountToken,
+  deleteAccountTokensForUser, anonymizeOrdersForUser
 };
