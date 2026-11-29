@@ -11,6 +11,7 @@
 - Health: `ok=true`, `storage.durable=true`, `paystack=true`, `supplier=true`.
 - Accounts: server-side Postgres-backed accounts since v18; verification, reset, export and password-confirmed deletion since v19.
 - Account email: private Google Apps Script HTTPS relay. Signup returned `verificationSent:true`; **Verify your BAGGI email** and **Reset your BAGGI password** both arrived in Gmail. Wrong-secret calls are rejected. Test accounts were deleted.
+- Security: `npm audit --omit=dev --audit-level=high` reports zero vulnerabilities after `nodemailer` was upgraded to 10.6.1. A weekly GitHub Action now repeats that scan.
 - Guardrails still in force: `CJ_SANDBOX=1`, `CJ_PAY_TYPE=3`. No real supplier charges. No paid plan changes.
 
 ---
