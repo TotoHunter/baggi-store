@@ -22,7 +22,24 @@
 
   function money(value) {
     if (value === "on-request") return "Price on request";
-    return "₦" + Number(value).toLocaleString("en-NG");
+    var fx = window.BAGGI_CURRENCY;
+    var amount = Number(value);
+    if (!fx) return "₦" + amount.toLocaleString("en-NG");
+    return (
+      '<span class="baggi-price" data-ngn="' + amount + '">' +
+      fx.format(amount) +
+      "</span>"
+    );
+  }
+
+  function fxNote() {
+    var fx = window.BAGGI_CURRENCY;
+    if (!fx) return "";
+    return (
+      '<p class="fx-note" data-fx-note' + (fx.isForeign() ? "" : " hidden") + ">" +
+      esc(fx.note) +
+      "</p>"
+    );
   }
 
   function findProduct(productId) {
@@ -164,6 +181,7 @@
     '<p class="pdp-price-note">' +
     (previewOnly ? "Design preview — confirmed on WhatsApp." : "Made to order. Delivery is calculated at checkout.") +
     "</p>" +
+    fxNote() +
     (supplierNote
       ? '<p class="supplier-note' + (previewOnly ? " is-preview" : "") + '"><strong>' +
         (previewOnly ? "Preview only — " : "Supplier note — ") + "</strong>" +

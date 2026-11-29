@@ -13,6 +13,7 @@
 - Account email: private Google Apps Script HTTPS relay. Signup returned `verificationSent:true`; **Verify your BAGGI email** and **Reset your BAGGI password** both arrived in Gmail. Wrong-secret calls are rejected. Test accounts were deleted.
 - Security: `npm audit --omit=dev --audit-level=high` reports zero vulnerabilities after `nodemailer` was upgraded to 10.6.1. A weekly GitHub Action now repeats that scan.
 - Guardrails still in force: `CJ_SANDBOX=1`, `CJ_PAY_TYPE=3`. No real supplier charges. No paid plan changes.
+- Currency display (v20): overseas visitors get prices converted for display, with a header selector to override. Conversion is indicative only — all prices and charges remain in NGN. Rates come from `open.er-api.com` and the region hint from `ipwho.is`; both are disclosed in the privacy policy.
 
 **Owner decisions (2026-11-29):** register a **limited liability company**; hand the paperwork packet directly to a CAC agent rather than putting personal ID details in chat; walk through generating a new Paystack full secret key; **back up order data now**.
 

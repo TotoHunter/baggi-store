@@ -22,7 +22,63 @@
 
   function money(value) {
     if (value === "on-request") return "Price on request";
-    return "₦" + Number(value).toLocaleString("en-NG");
+    var fx = window.BAGGI_CURRENCY;
+    var amount = Number(value);
+    if (!fx) return "₦" + amount.toLocaleString("en-NG");
+    // Keep the NGN value on the element so a late rate update can redraw it.
+    return (
+      '<span class="baggi-price" data-ngn="' + amount + '">' +
+      fx.format(amount) +
+      "</span>"
+    );
+  }
+
+  function fxNote() {
+    var fx = window.BAGGI_CURRENCY;
+    if (!fx) return "";
+    return (
+      '<p class="fx-note" data-fx-note' + (fx.isForeign() ? "" : " hidden") + ">" +
+      esc(fx.note) +
+      "</p>"
+    );
+  }
+
+  function currencyControl() {
+    var fx = window.BAGGI_CURRENCY;
+    if (!fx) return "";
+    var options = fx.codes
+      .map(function (code) {
+        var meta = fx.meta(code);
+        return (
+          '<option value="' + code + '" title="' + esc(meta.label) + '"' +
+          (code === fx.get() ? " selected" : "") +
+          ">" + meta.flag + " " + code + "</option>"
+        );
+      })
+      .join("");
+    return (
+      '<label class="currency-picker" title="' + esc(fx.note) + '">' +
+      '<span class="currency-sr">Display currency</span>' +
+      '<select data-currency-select aria-label="Display currency">' +
+      options +
+      "</select></label>"
+    );
+  }
+
+  // Called whenever the visitor changes currency or fresh rates arrive.
+  // It only updates display text — totals and payment amounts stay in NGN.
+  function refreshPrices() {
+    var fx = window.BAGGI_CURRENCY;
+    if (!fx) return;
+    document.querySelectorAll("[data-ngn]").forEach(function (el) {
+      el.textContent = fx.format(Number(el.getAttribute("data-ngn")));
+    });
+    document.querySelectorAll("[data-fx-note]").forEach(function (el) {
+      el.hidden = !fx.isForeign();
+    });
+    document.querySelectorAll("[data-currency-select]").forEach(function (el) {
+      el.value = fx.get();
+    });
   }
 
   function waUrl(message) {
@@ -410,6 +466,7 @@
           .join("") +
         "</nav>" +
         '<div class="header-tools">' +
+        currencyControl() +
         '<span class="auth-slot" data-auth-slot></span>' +
         '<a class="cart-link" href="cart.html">Bag <span class="cart-count" data-cart-count>0</span></a>' +
         '<button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">' +
@@ -458,6 +515,13 @@
         "</div>" +
         "</footer>";
     });
+
+    var currencySelect = document.querySelector("[data-currency-select]");
+    if (currencySelect) {
+      currencySelect.addEventListener("change", function () {
+        if (window.BAGGI_CURRENCY) window.BAGGI_CURRENCY.set(currencySelect.value);
+      });
+    }
 
     var toggle = document.querySelector(".menu-toggle");
     var nav = document.getElementById("main-nav");
@@ -922,6 +986,7 @@
         '<div class="summary-row"><span>Delivery</span><span>' +
         (totals.shipping ? money(totals.shipping) : "Free") + "</span></div>" +
         '<div class="summary-row summary-total"><span>Total</span><span>' + money(totals.total) + "</span></div>" +
+        fxNote() +
         '<p class="summary-note">' + esc(rules.note || "") + "</p>" +
         (blocked
           ? '<div class="checkout-alert">Remove preview-only or unavailable items before checkout.</div>'
@@ -965,6 +1030,7 @@
       '<div class="summary-row"><span>Delivery</span><span>' +
       (totals.shipping ? money(totals.shipping) : "Free") + "</span></div>" +
       '<div class="summary-row summary-total"><span>Total</span><span>' + money(totals.total) + "</span></div>" +
+      fxNote() +
       '<p class="summary-note">' + esc((cfg.supplier && cfg.supplier.productionDays) || "") +
       " days production · " + esc((cfg.supplier && cfg.supplier.shippingDays) || "") + " days shipping</p>";
 
@@ -1564,6 +1630,7 @@
 
   /* ---------------- Init ---------------- */
   function init() {
+    document.addEventListener("baggi:currencychange", refreshPrices);
     renderChrome();
     renderCopy();
     renderProducts();

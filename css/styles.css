@@ -3348,3 +3348,70 @@ body.auth-open {
 .auth-delete-form p {
   margin: 0 0 10px;
 }
+
+/* ============================================================
+   BAGGI - visitor currency display (neutral graphite tones)
+   Display only: all totals and payments remain in NGN.
+   ============================================================ */
+.currency-picker {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+}
+
+.currency-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.currency-picker select {
+  max-width: 92px;
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--fog, var(--foreground));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.currency-picker select:hover {
+  border-color: var(--steel, var(--border));
+}
+
+.baggi-price {
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-note {
+  margin: 8px 0 0;
+  color: var(--legal-muted, var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.fx-note[hidden] {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .header-tools {
+    gap: 8px;
+  }
+
+  .currency-picker select {
+    max-width: 72px;
+    font-size: 10px;
+  }
+}

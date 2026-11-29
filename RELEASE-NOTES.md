@@ -1,5 +1,17 @@
 # BAGGI — Release notes
 
+## Official change: Visitor currency display
+**Date:** 2026-11-29  
+**Build version:** `v20`
+
+### What shipped
+- Overseas visitors now see prices converted into a familiar currency automatically. Detection uses a best-effort public IP region lookup with a browser-locale fallback, and the visitor can override it with a currency selector in the site header.
+- Supported display currencies: NGN, USD, GBP, EUR, CAD, AUD, GHS, KES, ZAR and West African CFA (XOF).
+- Daily reference rates come from the free `open.er-api.com` endpoint, cached in browser storage for 12 hours, with approximate fallback rates if the API is unreachable.
+- **Display only.** Product prices, cart totals, the API and Paystack remain in NGN. A note on product pages, the bag and checkout makes clear that the conversion is indicative and the charge is in NGN.
+- Privacy policy and terms were updated to disclose the region lookup, the rate provider and the stored display preference.
+- Asset cache-buster bumped from `v19` to `v20` across all 49 storefront HTML pages.
+
 ## Maintenance: dependency security
 **Date:** 2026-11-29
 
