@@ -48,7 +48,7 @@
 4. ~~Configure an outbound email provider so verification and reset links are actually delivered in production.~~ Done — private Google Apps Script HTTPS relay, verified live on 2026-11-29.
 5. Confirm the retention wording for anonymised orders after account deletion with the lawyer.
 6. Keep a screenshot or PDF copy of each review and scan as evidence of reasonable care.
-7. Set up regular dependency and security scans if server code is added.
+7. ~~Set up regular dependency and security scans if server code is added.~~ Done — weekly `npm audit` GitHub Action (`.github/workflows/dependency-audit.yml`); zero high/critical advisories on 2026-11-29 after upgrading nodemailer to 10.6.1.
 8. Consider cyber liability insurance.
 
 ## Change control

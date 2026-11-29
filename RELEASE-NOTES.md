@@ -1,5 +1,12 @@
 # BAGGI — Release notes
 
+## Maintenance: dependency security
+**Date:** 2026-11-29
+
+- Upgraded `nodemailer` from 6.10.1 to 10.6.1 after a high-severity advisory was found. The SMTP path is only a local fallback (Render uses the HTTPS email relay); the `createTransport`/`sendMail` API used by `server/services/email.js` was smoke-tested with 10.6.1.
+- `npm audit --omit=dev --audit-level=high` now reports zero vulnerabilities.
+- Added a weekly GitHub Actions dependency scan at `.github/workflows/dependency-audit.yml`.
+
 ## Official change: Account recovery and data controls
 **Date:** 2026-11-29  
 **Build version:** `v19`
