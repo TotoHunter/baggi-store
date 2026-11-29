@@ -35,6 +35,7 @@ The Free Postgres database `baggi-store-db` expires on **2026-12-29**. The paid 
 
 - **Entity choice is settled:** limited liability company (LTD), selected by the owner on 2026-11-29.
 - Registration sheets are in `BUSINESS-SETUP-PACKET.md` section A. An agent-ready packet is also prepared as `CAC-AGENT-HANDOFF.md` in this repo and as a printable PDF at `baggi-handoff/BAGGI-CAC-Agent-Packet.pdf` outside the repo. Identity fields are blank by design.
+- `CAC-AGENT-OUTREACH.md` contains an email draft, WhatsApp draft, agent-vetting checklist and post-reply steps. Fill the three proposed names and your contact details, then send it with the PDF. No browser or keyboard was used for this step, per your instruction.
 - Portal: `https://www.cac.gov.ng` or a registered CAC agent. The agent has not been selected yet — that is your decision.
 - I cannot supply your legal name, date of birth, ID number, address, BVN or signature, and I cannot sign on your behalf. Give those directly to the agent; do not paste them into chat.
 
