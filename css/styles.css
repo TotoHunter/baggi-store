@@ -3547,6 +3547,12 @@ body.auth-open {
   color: #ffd6d6;
 }
 
+.studio-store-link {
+  color: var(--primary, #f2b632);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 @media (max-width: 767px) {
   .studio-grid {
     grid-template-columns: 1fr;

@@ -2,7 +2,7 @@
 
 **Decision date:** 2026-11-30
 **Owner instruction:** “lets use inklar let do it BANKAI”
-**Current build:** `v35`. On-site editor + manual Inklar handoff. No API key is used.
+**Current build:** `v36`. On-site editor + manual Inklar handoff to the reserved BAGGI creator store. No API key is used.
 
 ## What is live now
 
@@ -16,9 +16,11 @@
 
 ## Important honesty about the current handoff
 
-I did **not** create an Inklar account, choose a store link, set a profit, order a sample, accept terms or move money. No Inklar store URL has been supplied, so `INKLAR_STORE_URL` is empty and the site does not pretend a live store order was placed. The customer is told the design was saved and that the BAGGI team will hand it to Inklar.
+The BAGGI creator account was created on 2026-11-30 with the real business email `hello@baggiclothingco.com` and the store link **https://www.inklar.com/creators/baggi/** is reserved. It is still a **private preview**: Inklar shows “Only you can see this preview. Your store goes public — and your link starts working for everyone — once your first product is approved.” The creator dashboard is gated behind an email confirmation link sent to that inbox, valid for 3 days.
 
-Nothing fake was invented: no account was created, no contract signed, no sample ordered, no API key added, no retail price changed, and no BAGGI or CJ paid order placed.
+I did **not** click that confirmation link (no inbox access), set a profit, upload/approve a product, order a sample, accept a payout arrangement or move money. `INKLAR_STORE_URL` is set in `js/config.js` so BAGGI shows the real reserved link, but the server health field stays unset until the environment variable is configured in Render. No live Inklar order is placed by BAGGI.
+
+Nothing fake was invented: no API key added, no retail price changed, no SKU invented, no contract signed outside the creator signup, no sample ordered, and no BAGGI or CJ paid order placed.
 
 ## Verified Inklar creator facts
 
@@ -39,10 +41,10 @@ These are Inklar’s public terms as read on 2026-11-30. Final account approval,
 
 ## Exact next steps to activate the live route
 
-1. Create the BAGGI creator account on `https://www.inklar.com/become-a-creator/` using the owner’s own email, password and bank details. I cannot do this part safely without those details and approval.
-2. Send me the real store link, e.g. `https://www.inklar.com/creators/baggi`.
-3. I will set `INKLAR_STORE_URL` on the server and, if a customer-facing link is wanted, add the same link to `js/config.js` under `customProvider.storeUrl`.
-4. Upload/approve the first artwork products on Inklar, choose the owner-approved profit per product, and approve samples for print quality, placement, packaging and delivery time.
+1. Open the confirmation email sent to `hello@baggiclothingco.com` and click the link (valid 3 days). This unlocks the Inklar creator dashboard. There is a “Send me a new link” button on https://www.inklar.com/creator-dashboard/ if it expired.
+2. In the dashboard, upload the first artwork product, choose the owner-approved profit and submit it for Inklar review. Products are reviewed within about 5 working days; the store goes public after the first product is approved.
+3. Approve a sample for print quality, placement, packaging and delivery time before taking customer money.
+4. Add `INKLAR_STORE_URL=https://www.inklar.com/creators/baggi/` in Render → baggi-store → Environment for server-side health output. The customer-facing link is already set in `js/config.js`.
 5. Decide who owns customer payment and refunds. With this manual route, Inklar handles the custom-order checkout and delivery; BAGGI must not also charge for the same piece.
 6. After approval, the BAGGI team can publish each saved PNG from `/api/custom-production/:id/artwork` to the matching Inklar product and pass the BAGGI reference as the order reference.
 

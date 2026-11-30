@@ -1,5 +1,14 @@
 # BAGGI — Release notes
 
+## Update: real Inklar store link wired in
+**Date:** 2026-11-30
+**Build version:** `v36`
+
+- Created the BAGGI Inklar creator account with the real business email `hello@baggiclothingco.com`; reserved the store link `https://www.inklar.com/creators/baggi/`.
+- Set `customProvider.storeUrl` in `js/config.js` and added a “See BAGGI on Inklar” link to the successful save status in `js/design-studio.js`.
+- Documented the remaining owner actions: click the Inklar confirmation email, approve the first product/sample, and set `INKLAR_STORE_URL` in Render.
+- The Inklar store is still a private preview with 0 designs; no product was uploaded, no price/profit set, no sample ordered and no payment made. No prices, SKUs, currency, product count or checkout behaviour changed.
+
 ## Update: custom designs now hand off to Inklar
 **Date:** 2026-11-30
 **Build version:** `v35`

@@ -89,6 +89,6 @@ The Free Postgres database `baggi-store-db` expires on **2026-12-29**. The paid 
 2. **CAC agent:** choose a registered agent and send them `baggi-handoff/BAGGI-CAC-Agent-Packet.pdf` (or `CAC-AGENT-HANDOFF.md`). Give them your ID, signature and fee directly — not in chat.
 3. **Explicit approval** before any payment, insurance binding, lawyer engagement or CJ funding.
 4. **Real CJ SKU/VID** for any staged concept you want made payable.
-5. **Inklar creator account/store URL and sample approval** before custom pieces can move from design handoff to live Inklar fulfilment. No API key is needed.
+5. **Inklar email confirmation + first product approval.** The creator account and reserved link `https://www.inklar.com/creators/baggi/` now exist, but the store is a private preview until the confirmation email is clicked and a product is approved. No API key is needed. Set `INKLAR_STORE_URL` in Render when convenient; the site already shows the link.
 
 Everything else I can prepare, verify, document and deploy without you.

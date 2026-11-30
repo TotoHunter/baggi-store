@@ -370,6 +370,18 @@
       var message = statusCopy[data.status] || data.message || "Design saved on BAGGI.";
       if (data.id) message += " Reference: " + data.id + ".";
       setStatus(message, data.status === "inklar_error");
+      if (data.status === "saved_for_inklar" && provider.storeUrl) {
+        var host = el("studio-status");
+        if (!host) return;
+        var link = document.createElement("a");
+        link.className = "studio-store-link";
+        link.href = provider.storeUrl;
+        link.target = "_blank";
+        link.rel = "noreferrer";
+        link.textContent = "See BAGGI on Inklar";
+        host.appendChild(document.createTextNode(" "));
+        host.appendChild(link);
+      }
     } catch (err) {
       setStatus(err.message || "Could not send the design right now.", true);
     } finally {

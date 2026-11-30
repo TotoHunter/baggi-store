@@ -118,7 +118,7 @@ window.BAGGI_CONFIG = {
     enabled: true,
     site: "https://www.inklar.com/",
     creatorSignup: "https://www.inklar.com/become-a-creator/",
-    storeUrl: "",
+    storeUrl: "https://www.inklar.com/creators/baggi/",
     designPage: "fit-advisor.html",
     productionEndpoint: "/api/custom-production",
     status: "on-site-design-inklar-manual-handoff",
