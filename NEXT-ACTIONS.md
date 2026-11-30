@@ -1,6 +1,6 @@
 # BAGGI — Next actions handoff
 
-**Prepared:** 2026-11-29
+**Prepared:** 2026-11-30
 **Purpose:** One place to see what is live, what is blocked, and the exact next step for each blocker. This is an administrative/engineering handoff, not legal or financial advice.
 
 ---
@@ -8,7 +8,7 @@
 ## Verified live status (2026-11-29)
 
 - Storefront: `https://baggi-store.onrender.com`; 49 of 50 HTML pages return `200`. `admin.html` returning `404` is intentional.
-- Latest live build: `v28` (commit `b56a5a2`). Product images were re-arranged so the picture matches the written description; all 26 referenced image URLs return `200`. Full history in `RELEASE-NOTES.md`.
+- Latest live build: `v29` (commit `5fa23c9`). Product images were re-arranged so the picture matches the written description; all 26 referenced image URLs return `200`. Full history in `RELEASE-NOTES.md`.
 - Health: `ok=true`, `storage.durable=true`, `paystack=true`, `supplier=true`. Apple Pay verification file still returns `200`.
 - Lighthouse on the collection page (2026-11-29): Accessibility `1`, Best Practices `1`, SEO `1`.
 - Accounts: server-side Postgres-backed accounts since v18; verification, reset, export and password-confirmed deletion since v19.
