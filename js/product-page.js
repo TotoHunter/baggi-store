@@ -112,8 +112,8 @@
   var shippingDisplay = afrPrintPreview ? "confirmed after quote" : shipping;
   var providerLink = afrPrintPreview
     ? '<a class="order-btn provider-btn pdp-provider" href="' +
-      esc(provider.designStudio) + '" target="_blank" rel="noreferrer">' +
-      "<span>" + esc(provider.ctaLabel || "Design on AfrPrint") + "</span> ↗</a>"
+      esc("fit-advisor.html?product=" + encodeURIComponent(id)) + '">' +
+      "<span>" + esc(provider.designLabel || "Design yours on BAGGI") + "</span> →</a>"
     : "";
 
   document.title = product.name + " — " + cfg.brand.name;
@@ -195,7 +195,7 @@
     '<p class="pdp-price">' + money(product.price) + "</p>" +
     '<p class="pdp-price-note">' +
     (afrPrintPreview
-      ? "Design preview — built in AfrPrint and confirmed on WhatsApp."
+      ? "Design preview — make it on BAGGI and send it to AfrPrint for production."
       : previewOnly
         ? "Design preview — confirmed on WhatsApp."
         : "Made to order. Delivery is calculated at checkout.") +
@@ -234,8 +234,8 @@
     "</div>" +
     '<ul class="pdp-assurances">' +
     (afrPrintPreview
-      ? "<li>AfrPrint design studio for your artwork</li>" +
-        "<li>BAGGI confirms price and size on WhatsApp</li>" +
+      ? "<li>Design your artwork on BAGGI</li>" +
+        "<li>Sent to AfrPrint for making</li>" +
         "<li>No paid checkout for design previews</li>"
       : "<li>Secure card, bank &amp; wallet checkout</li>" +
         "<li>Made to order in " + esc(production) + " days</li>" +

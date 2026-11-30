@@ -8,6 +8,7 @@ const path = require("path");
 const crypto = require("crypto");
 const payments = require("./services/payments");
 const cj = require("./services/cj");
+const afrprint = require("./services/afrprint");
 const storage = require("./services/storage");
 const auth = require("./services/auth");
 const email = require("./services/email");
@@ -163,6 +164,7 @@ function rateLimit(label, max, windowMs) {
   };
 }
 const checkoutLimiter = rateLimit("checkout", 10, 10 * 60 * 1000);
+const customLimiter = rateLimit("custom-design", 10, 10 * 60 * 1000);
 const statusLimiter = rateLimit("status", 30, 60 * 1000);
 const signupLimiter = rateLimit("signup", 5, 60 * 60 * 1000);
 const loginLimiter = rateLimit("login", 10, 10 * 60 * 1000);
@@ -419,7 +421,142 @@ app.get("/api/health", (req, res) => {
       paypal: Boolean(process.env.PAYPAL_CLIENT_ID)
     },
     supplierConfigured: Boolean(process.env.CJ_API_KEY),
+    afrprint: afrprint.status(),
     storage: storage.status()
+  });
+});
+
+/* ---------- Custom designs made on BAGGI, sent to AfrPrint ----------
+   The artwork is created in the browser. The server saves it and forwards it
+   to AfrPrint only when an owner-approved API key and real product mapping
+   exist. No BAGGI card payment is taken here. */
+function cleanText(value, max) {
+  return String(value == null ? "" : value).trim().slice(0, max);
+}
+function artworkParts(dataUrl) {
+  const match = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ""));
+  if (!match) return null;
+  const buffer = Buffer.from(match[2], "base64");
+  if (!buffer.length || buffer.length > 700000) return null;
+  return { mime: "image/" + match[1], buffer: buffer };
+}
+function publicBase(req) {
+  return req.protocol + "://" + req.get("host");
+}
+
+app.post("/api/custom-production", customLimiter, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const product = PRODUCTS.get(body.productId);
+    if (
+      !product ||
+      !product.podPending ||
+      !(product.category === "custom" || product.id === "gods-plan-tee")
+    ) {
+      return res.status(400).json({ error: "That is not a custom BAGGI design product." });
+    }
+
+    const parts = artworkParts(body.artwork);
+    if (!parts) {
+      return res.status(400).json({ error: "The design file is missing or too large. Save it again." });
+    }
+
+    const sizes = (product.supplier && product.supplier.sizes) || {};
+    const size = cleanText(body.size, 20);
+    if (Object.keys(sizes).length && !Object.prototype.hasOwnProperty.call(sizes, size)) {
+      return res.status(400).json({ error: "Choose a valid size for this product." });
+    }
+
+    const customer = body.customer || {};
+    const shippingIn = body.shipping || {};
+    const shipping = {
+      name: cleanText(shippingIn.name || customer.name, 100),
+      email: cleanText(shippingIn.email || customer.email, 120),
+      phone: cleanText(shippingIn.phone || customer.phone, 30),
+      address: cleanText(shippingIn.address, 300),
+      city: cleanText(shippingIn.city, 100),
+      state: cleanText(shippingIn.state, 100),
+      postcode: cleanText(shippingIn.postcode, 20),
+      country: cleanText(shippingIn.country || "NG", 2).toUpperCase()
+    };
+    if (!shipping.name || !shipping.address || !shipping.city || !shipping.state || !shipping.country) {
+      return res.status(400).json({ error: "Add the delivery name, address, city and state." });
+    }
+
+    const id = "BAGGI-CUSTOM-" + crypto.randomBytes(8).toString("hex").toUpperCase();
+    const record = {
+      id: id,
+      kind: "custom_production_request",
+      status: "saved",
+      createdAt: new Date().toISOString(),
+      accessToken: crypto.randomBytes(24).toString("hex"),
+      productId: product.id,
+      productName: product.name,
+      size: size || "One size",
+      color: cleanText(body.color, 40) || "BAGGI",
+      designText: cleanText(body.designText, 600),
+      quantity: Math.min(10, Math.max(1, Number(body.quantity) || 1)),
+      artwork: body.artwork,
+      artworkUrl: null,
+      shipping: shipping,
+      supplierResult: null
+    };
+
+    record.artworkUrl = publicBase(req) + "/api/custom-production/" + id + "/artwork";
+    await storage.saveCustomDesign(record);
+
+    const supplierResult = await afrprint.createProductionRequest({
+      id: id,
+      productId: record.productId,
+      size: record.size,
+      color: record.color,
+      quantity: record.quantity,
+      shipping: record.shipping,
+      artworkUrl: record.artworkUrl
+    });
+    record.status = supplierResult.status;
+    record.supplierResult = supplierResult;
+    await storage.saveCustomDesign(record);
+
+    res.status(202).json({
+      id: id,
+      status: record.status,
+      message: supplierResult.message,
+      providerOrderId: supplierResult.providerOrderId,
+      artworkUrl: record.artworkUrl,
+      statusUrl: "/api/custom-production/" + id + "?token=" + record.accessToken
+    });
+  } catch (err) {
+    console.error("Custom production request failed:", err);
+    res.status(500).json({ error: "Could not save the design right now." });
+  }
+});
+
+/* Public artwork URL so a configured AfrPrint API can fetch the PNG. */
+app.get("/api/custom-production/:id/artwork", statusLimiter, async (req, res) => {
+  const design = await storage.getCustomDesign(req.params.id);
+  if (!design) return res.status(404).json({ error: "Design not found" });
+  const parts = artworkParts(design.artwork);
+  if (!parts) return res.status(404).json({ error: "Artwork not available" });
+  res.set("Content-Type", parts.mime);
+  res.set("Cache-Control", "public, max-age=86400");
+  return res.send(parts.buffer);
+});
+
+app.get("/api/custom-production/:id", statusLimiter, async (req, res) => {
+  const design = await storage.getCustomDesign(req.params.id);
+  if (!design || !tokenMatches(requestToken(req), design.accessToken)) {
+    return res.status(404).json({ error: "Design not found" });
+  }
+  res.json({
+    id: design.id,
+    status: design.status,
+    message: design.supplierResult && design.supplierResult.message,
+    providerOrderId: design.supplierResult && design.supplierResult.providerOrderId,
+    productName: design.productName,
+    size: design.size,
+    artworkUrl: design.artworkUrl,
+    createdAt: design.createdAt
   });
 });
 

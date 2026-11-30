@@ -187,9 +187,9 @@
     var provider = customProvider();
     return (
       '<a class="' + esc(className || "order-btn provider-btn") + '" href="' +
-      esc(provider.designStudio) + '" target="_blank" rel="noreferrer">' +
-      "<span>" + esc(provider.ctaLabel || "Design on AfrPrint") + "</span>" +
-      arrowUpRight + "</a>"
+      esc("fit-advisor.html?product=" + encodeURIComponent(product.id)) + '">' +
+      "<span>" + esc(provider.designLabel || "Design yours on BAGGI") + "</span>" +
+      arrowRight + "</a>"
     );
   }
 
@@ -434,7 +434,7 @@
     if (isPreviewOnly(product)) {
       toast(
         isAfrPrintPreview(product)
-          ? "Design previews stay out of the bag. Open AfrPrint or ask us on WhatsApp to confirm this one-off piece."
+          ? "Design previews stay out of the bag. Design yours on BAGGI or ask us on WhatsApp to confirm this one-off piece."
           : "Design previews are WhatsApp-only. Ask us to confirm this one-off piece."
       );
       return false;
@@ -850,136 +850,6 @@
       .join("");
   }
 
-  /* ---------------- Design your own ---------------- */
-  function renderDesign() {
-    var formHost = document.querySelector("[data-design-form]");
-    if (!formHost) return;
-
-    var opts = cfg.designOptions || {};
-    var provider = customProvider();
-    var productMap = opts.productMap || {};
-    var waists =
-      (cfg.categories.filter(function (c) {
-        return c.id === "jeans";
-      })[0] || {}).sizes || [];
-
-    formHost.innerHTML =
-      (opts.notice ? '<p class="design-notice">' + esc(opts.notice) + "</p>" : "") +
-      (provider && provider.enabled
-        ? '<p class="design-provider"><a class="btn btn-outline btn-lg" href="' +
-          esc(provider.designStudio) + '" target="_blank" rel="noreferrer">' +
-          esc(provider.ctaLabel || "Design on AfrPrint") + " ↗</a></p>"
-        : "") +
-      '<form class="design-form" id="design-form">' +
-      '<fieldset class="field"><legend>What are you designing?</legend>' +
-      '<div class="segmented" data-segment="category">' +
-      (opts.categories || [])
-        .map(function (v, i) {
-          return (
-            '<button type="button" class="segment' +
-            (i === 0 ? " is-selected" : "") + '">' + esc(v) + "</button>"
-          );
-        })
-        .join("") +
-      "</div></fieldset>" +
-      '<label class="field"><span>Your design</span><textarea rows="4" maxlength="600" id="design-text" placeholder="e.g. Black jeans with cracked paint lines and \'LIFE\' down one leg"></textarea></label>' +
-      '<fieldset class="field"><legend>Fit</legend><div class="chip-row" data-segment="fit">' +
-      (opts.fits || [])
-        .map(function (v, i) {
-          return (
-            '<button type="button" class="chip' +
-            (i === 0 ? " is-selected" : "") + '">' + esc(v) + "</button>"
-          );
-        })
-        .join("") +
-      "</div></fieldset>" +
-      '<fieldset class="field"><legend>Waist / size</legend><div class="chip-row" data-segment="waist">' +
-      waists
-        .map(function (v, i) {
-          return (
-            '<button type="button" class="chip chip-sm' +
-            (i === 2 ? " is-selected" : "") + '">' + esc(v) + "</button>"
-          );
-        })
-        .join("") +
-      "</div></fieldset>" +
-      '<label class="field"><span>Height (optional)</span><input type="text" id="design-height" maxlength="40" placeholder="e.g. 5\'11 / 180cm"></label>' +
-      '<label class="field"><span>Anything else (optional)</span><input type="text" id="design-extra" maxlength="400" placeholder="e.g. wearing it with chunky sneakers"></label>' +
-      '<button type="submit" class="btn btn-primary btn-lg">Send design on WhatsApp</button>' +
-      '<a class="btn btn-outline btn-lg" href="' +
-      esc(waUrl("Hi " + brand.name + "! I'm sending pictures of my design. Can you make this for me? Size:")) +
-      '" target="_blank" rel="noreferrer">Send pictures of my design</a>' +
-      '<p class="form-hint">Opens WhatsApp — attach your sketch or photo there.</p>' +
-      "</form>";
-
-    var form = document.getElementById("design-form");
-    var preview = document.querySelector("[data-design-preview]");
-    var selected = { category: "", fit: "", waist: "" };
-
-    form.querySelectorAll("[data-segment]").forEach(function (group) {
-      group.addEventListener("click", function (e) {
-        var btn = e.target.closest("button");
-        if (!btn) return;
-        group.querySelectorAll("button").forEach(function (b) {
-          b.classList.remove("is-selected");
-        });
-        btn.classList.add("is-selected");
-        selected[group.getAttribute("data-segment")] = btn.textContent.trim();
-        updatePreview();
-      });
-    });
-
-    ["design-text", "design-height", "design-extra"].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) el.addEventListener("input", updatePreview);
-    });
-
-    function summary() {
-      var design = document.getElementById("design-text").value.trim();
-      var height = document.getElementById("design-height").value.trim();
-      var extra = document.getElementById("design-extra").value.trim();
-      var category = selected.category || (opts.categories || [])[0];
-      var fit = selected.fit || (opts.fits || [])[0];
-      var waist = selected.waist || waists[2] || waists[0];
-      var message =
-        "Hi " + brand.name + "! I'd like a custom " + category + ".\n\n" +
-        "Design: " + (design || "(to be discussed)") +
-        "\nFit: " + fit +
-        "\nWaist/Size: " + waist +
-        (height ? "\nHeight: " + height : "") +
-        (extra ? "\nExtra: " + extra : "");
-      return { message: message, design: design, category: category, waist: waist };
-    }
-
-    function updatePreview() {
-      if (!preview) return;
-      var s = summary();
-      var productId = productMap[s.category] || "custom-tee";
-      preview.innerHTML =
-        '<p class="preview-label">Design preview — AfrPrint + WhatsApp</p>' +
-        '<p class="preview-main">' + esc(s.design || "Describe your design on the left") + "</p>" +
-        '<p class="preview-meta">' + esc([s.category, selected.fit, s.waist].filter(Boolean).join(" · ")) + "</p>" +
-        '<p class="design-notice">' +
-        "No paid BAGGI order is created for a design preview. Build the artwork in AfrPrint, then confirm size and price in chat." +
-        "</p>" +
-        '<div class="preview-actions">' +
-        (provider && provider.enabled
-          ? '<a class="preview-link" target="_blank" rel="noreferrer" href="' +
-            esc(provider.designStudio) + '">Open AfrPrint studio ' + arrowRight + "</a>"
-          : "") +
-        '<a class="preview-link" target="_blank" rel="noreferrer" href="' + esc(waUrl(s.message)) +
-        '">Send design on WhatsApp ' + arrowRight + "</a>" +
-        "</div>";
-    }
-
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      window.open(waUrl(summary().message), "_blank", "noopener,noreferrer");
-    });
-
-    updatePreview();
-  }
-
   /* ---------------- Cart page ---------------- */
   function renderCartPage() {
     var host = document.querySelector("[data-cart-items]");
@@ -988,7 +858,7 @@
     var sanitizedNotice = removedCartCount
       ? '<p class="supplier-note is-preview"><strong>Items removed — </strong>' +
         removedCartCount + " preview-only or invalid-size item(s) were removed from your bag. " +
-        "Open AfrPrint or ask on WhatsApp to confirm a design preview.</p>"
+        "Design yours on BAGGI or ask on WhatsApp to confirm a design preview.</p>"
       : "";
 
     if (!cart.length) {
@@ -1745,7 +1615,6 @@
     renderCopy();
     renderProducts();
     renderContact();
-    renderDesign();
     renderCartPage();
     renderCheckout();
     renderOrderStatus();

@@ -109,9 +109,9 @@ window.BAGGI_CONFIG = {
 
   /* ---------- Custom / print-on-demand partner ----------
      Ready-made BAGGI stock still uses the existing CJ catalog above.
-     Custom artwork uses AfrPrint. Until an AfrPrint account, store URL and
-     API access are supplied, the storefront only hands customers to the
-     public design studio — no BAGGI card charge or supplier order is created.
+     Customers create artwork on BAGGI; the saved PNG is sent to the BAGGI
+     server and forwarded to AfrPrint when the owner-approved API setup exists.
+     No BAGGI card charge or supplier order is created at design time.
   -------------------------------------------------------- */
   customProvider: {
     name: "AfrPrint",
@@ -119,9 +119,13 @@ window.BAGGI_CONFIG = {
     site: "https://afrprint.com/",
     designStudio: "https://afrprint.com/design-studio",
     business: "https://afrprint.com/business",
-    status: "public-studio-handoff",
-    note: "Custom artwork is prepared in AfrPrint's design studio. BAGGI confirms the one-off order on WhatsApp before payment; no paid BAGGI checkout is created for POD previews.",
-    ctaLabel: "Design on AfrPrint"
+    apiDocs: "https://afrprint.com/api-docs",
+    designPage: "fit-advisor.html",
+    productionEndpoint: "/api/custom-production",
+    status: "on-site-design-production-handoff",
+    note: "Custom artwork is created on BAGGI and sent to AfrPrint for making. BAGGI confirms the one-off price on WhatsApp before payment; no paid BAGGI checkout is created for design previews.",
+    designLabel: "Design yours on BAGGI",
+    ctaLabel: "Send design to AfrPrint"
   },
 
   /* ---------- Text shown around the store ---------- */
@@ -136,20 +140,20 @@ window.BAGGI_CONFIG = {
     collectionEyebrow: "Drop 01",
     collectionTitle: "Collection",
     collectionText:
-      "Jeans, hoodies, shirts, cargos and plain staples. All big, all BAGGI. Add to bag or order on WhatsApp. Custom designs are prepared in AfrPrint and confirmed on WhatsApp.",
+      "Jeans, hoodies, shirts, cargos and plain staples. All big, all BAGGI. Add to bag or order on WhatsApp. Custom designs are made on BAGGI and sent to AfrPrint for production.",
     aboutEyebrow: "The story",
     aboutTitleTop: "Less",
     aboutTitleMiddle: "noise.",
     aboutTitleBottom: "More leg.",
     aboutParagraphs: [
       "BAGGI started with one idea: the perfect pair of baggy jeans doesn't need a logo on the back pocket. It needs weight, width and a wash that ages right.",
-      "Every pair is cut from heavy cotton denim, finished plain, and built to be worn hard — on the street, on the stage, everywhere. Custom designs are prepared in AfrPrint and confirmed on WhatsApp before we arrange any one-off production."
+      "Every pair is cut from heavy cotton denim, finished plain, and built to be worn hard — on the street, on the stage, everywhere. Custom designs are made on BAGGI, sent to AfrPrint, and confirmed on WhatsApp before one-off production."
     ],
     designEyebrow: "Made to order · Pre-order",
     designTitleTop: "Design",
     designTitleBottom: "yours.",
     designText:
-      "Pick jeans, a hoodie or a tee and describe the design in your head. We'll open AfrPrint's studio for the artwork and confirm the one-off order with you on WhatsApp before any payment.",
+      "Pick your piece, build the artwork here on BAGGI, then send the saved design to AfrPrint for making. We confirm the one-off price on WhatsApp before any payment.",
     contactEyebrow: "Get yours",
     contactTitleTop: "Hit us",
     contactTitleBottom: "up.",
@@ -167,7 +171,7 @@ window.BAGGI_CONFIG = {
   features: [
     { num: "01", title: "Wide", text: "Cut extra wide from hip to hem." },
     { num: "02", title: "Heavy", text: "14oz cotton denim that holds its shape." },
-    { num: "03", title: "Yours", text: "Plain staples, or custom designs prepared in AfrPrint and confirmed on WhatsApp." }
+    { num: "03", title: "Yours", text: "Plain staples, or custom designs made on BAGGI and sent to AfrPrint for making." }
   ],
 
   /* ---------- Professional trust signals ---------- */
@@ -182,7 +186,7 @@ window.BAGGI_CONFIG = {
 
   /* ---------- How it works ---------- */
   steps: [
-    { num: "01", title: "Pick your piece", text: "Browse plain staples and add your size to the bag. For custom artwork, start in AfrPrint's design studio or send a design preview on WhatsApp." },
+    { num: "01", title: "Pick your piece", text: "Browse plain staples and add your size to the bag. For custom artwork, design it on BAGGI and send it to AfrPrint for making." },
     { num: "02", title: "Check out securely", text: "Pay with card, bank transfer or WhatsApp. Custom designs are confirmed in chat before any payment." },
     { num: "03", title: "We make & ship", text: "Your order is made to order and tracked all the way to your door." }
   ],
@@ -195,7 +199,7 @@ window.BAGGI_CONFIG = {
     cargo: "Wide-leg utility pieces with deep pockets and heavy cotton. Relaxed fit, zero noise.",
     outerwear: "Boxy 14oz denim built to go over any hoodie. Structured, heavy and plain.",
     accessories: "One-size pieces made to match every BAGGI fit. Plain, heavy and ready to wear.",
-    custom: "Custom designs are prepared in AfrPrint. BAGGI confirms the one-off order on WhatsApp before any payment; previews stay out of paid checkout."
+    custom: "Custom designs are made on BAGGI and sent to AfrPrint for making. BAGGI confirms the one-off price on WhatsApp before any payment; previews stay out of paid checkout."
   },
 
   /* ---------- Categories, sizes and sizing advice ---------- */
@@ -243,7 +247,7 @@ window.BAGGI_CONFIG = {
       label: "Custom",
       sizes: ["S", "M", "L", "XL", "XXL"],
       sizeNote:
-        "Design preview only. Prepare the artwork in AfrPrint, then confirm size and price on WhatsApp."
+        "Design preview only. Make the artwork on BAGGI, send it to AfrPrint, then confirm size and price on WhatsApp."
     }
   ],
 
@@ -363,7 +367,7 @@ window.BAGGI_CONFIG = {
       imageAlt: "White t-shirt with black and white paint splat design",
       price: 10000,
       description:
-        "Custom design preview. Build the artwork in AfrPrint, then ask us on WhatsApp to confirm the one-off order before payment.",
+        "Custom design preview. Make the artwork on BAGGI, send it to AfrPrint for production, then confirm the one-off order on WhatsApp.",
       featured: false,
       customizable: false,
       podPending: true,
@@ -467,7 +471,7 @@ window.BAGGI_CONFIG = {
       imageAlt: "Model wearing custom denim jeans",
       price: 34000,
       description:
-        "Custom design preview. Build the artwork in AfrPrint, then ask us on WhatsApp to confirm the one-off order before payment.",
+        "Custom design preview. Make the artwork on BAGGI, send it to AfrPrint for production, then confirm the one-off order on WhatsApp.",
       featured: false,
       customizable: false,
       podPending: true,
@@ -483,7 +487,7 @@ window.BAGGI_CONFIG = {
       imageAlt: "T-shirt with custom paint splat design",
       price: 11000,
       description:
-        "Custom design preview. Build the artwork in AfrPrint, then ask us on WhatsApp to confirm the one-off order before payment.",
+        "Custom design preview. Make the artwork on BAGGI, send it to AfrPrint for production, then confirm the one-off order on WhatsApp.",
       featured: true,
       customizable: false,
       podPending: true,
@@ -499,7 +503,7 @@ window.BAGGI_CONFIG = {
       imageAlt: "Black hoodie with custom white deer design",
       price: 28000,
       description:
-        "Custom design preview. Build the artwork in AfrPrint, then ask us on WhatsApp to confirm the one-off order before payment.",
+        "Custom design preview. Make the artwork on BAGGI, send it to AfrPrint for production, then confirm the one-off order on WhatsApp.",
       featured: false,
       customizable: false,
       podPending: true,
@@ -515,7 +519,7 @@ window.BAGGI_CONFIG = {
       imageAlt: "Person holding a custom printed mug",
       price: 7000,
       description:
-        "Custom design preview. Build the artwork in AfrPrint, then ask us on WhatsApp to confirm the one-off order before payment.",
+        "Custom design preview. Make the artwork on BAGGI, send it to AfrPrint for production, then confirm the one-off order on WhatsApp.",
       featured: false,
       customizable: false,
       podPending: true,
@@ -531,7 +535,7 @@ window.BAGGI_CONFIG = {
       imageAlt: "Person holding a custom printed poster",
       price: 2000,
       description:
-        "Custom design preview. Build the artwork in AfrPrint, then ask us on WhatsApp to confirm the one-off order before payment.",
+        "Custom design preview. Make the artwork on BAGGI, send it to AfrPrint for production, then confirm the one-off order on WhatsApp.",
       featured: false,
       customizable: false,
       podPending: true,
@@ -671,14 +675,16 @@ window.BAGGI_CONFIG = {
 
   /* ---------- Design-your-own form options ---------- */
   designOptions: {
-    categories: ["Jeans", "Hoodies", "Shirts"],
+    categories: ["Jeans", "Hoodies", "Shirts", "Mugs", "Posters"],
     // Reference only. Design previews are never added to the paid bag.
     productMap: {
       Jeans: "custom-jeans",
       Hoodies: "custom-hoodie",
-      Shirts: "custom-tee"
+      Shirts: "custom-tee",
+      Mugs: "custom-mug",
+      Posters: "custom-poster"
     },
     fits: ["Super baggy", "Relaxed baggy", "Straight & wide", "Stacked at the ankle"],
-    notice: "Design previews only — open AfrPrint's studio to build the artwork, then confirm the one-off order on WhatsApp before any payment."
+    notice: "Create your artwork on BAGGI and send it to AfrPrint for making. No card charge here; we confirm the one-off price on WhatsApp."
   }
 };

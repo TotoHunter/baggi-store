@@ -1,5 +1,16 @@
 # BAGGI — Release notes
 
+## Update: design is made on BAGGI, then sent to AfrPrint
+**Date:** 2026-11-30
+**Build version:** `v34`
+
+- Replaced the external AfrPrint studio handoff with a working on-site design editor at `fit-advisor.html`: product/size selection, text, image upload, move/scale/rotate, background choice and live canvas preview.
+- “Save & send to AfrPrint” exports the finished PNG and POSTs it to the new `/api/custom-production` endpoint. The server stores the design durably, exposes a public artwork URL, and forwards to AfrPrint only when owner-approved API settings exist.
+- Custom cards and product pages now open the BAGGI editor with the right product preselected. WhatsApp remains the price-confirmation fallback and previews stay out of paid checkout.
+- Added `server/services/afrprint.js`, custom-design storage, status/artwork endpoints and `AFRPRINT_*` environment variables. Default mode is `handoff`; no account, key, product map, payment or sample order was invented.
+- Prices, sizes, SKUs, supplier objects, payment, currency and product count unchanged; BAGGI Puffer stays preview-only.
+- Full API facts and the remaining activation checklist are in `AFRPRINT-CUSTOM-FLOW.md`.
+
 ## Update: AfrPrint becomes the custom-order route
 **Date:** 2026-11-30  
 **Build version:** `v33`

@@ -74,7 +74,7 @@ The Free Postgres database `baggi-store-db` expires on **2026-12-29**. The paid 
 - One concept, `puffer-black.jpg`, is staged in `js/config.js` as `supplier: { type: "none" }` with paid CJ checkout disabled. It stays that way until real CJ SKU/VID, cost and delivery figures exist.
 - Other products already have real CJ SKU/VID values; the "generic match" notes flag items to inspect before heavier live trading.
 - CJ funding and switching off sandbox both require explicit approval and payment.
-- **Custom/POD route (owner decision 2026-11-30):** AfrPrint is now linked from custom cards, product pages and the Design Yours form as the artwork studio. Custom previews still stay out of paid checkout. Full account/API/sample checklist is in `AFRPRINT-CUSTOM-FLOW.md`.
+- **Custom/POD route (owner correction 2026-11-30):** The artwork is now made on BAGGI's own design page and sent to the BAGGI server, which forwards it to AfrPrint only after the owner supplies an account, API key and real product/variant IDs. Custom previews still stay out of paid checkout. Full checklist is in `AFRPRINT-CUSTOM-FLOW.md`.
 
 ## Paused by your instruction
 

@@ -14,6 +14,7 @@ const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
 const USERS_FILE = path.join(DATA_DIR, "users.json");
 const SESSIONS_FILE = path.join(DATA_DIR, "sessions.json");
 const ACCOUNT_TOKENS_FILE = path.join(DATA_DIR, "account-tokens.json");
+const CUSTOM_DESIGNS_FILE = path.join(DATA_DIR, "custom-designs.json");
 const CLAIMS_DIR = path.join(DATA_DIR, "claims");
 
 let pool = null;
@@ -87,6 +88,10 @@ async function init() {
       "token_hash text PRIMARY KEY, kind text NOT NULL, user_id text NOT NULL, " +
       "created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL, " +
       "used_at timestamptz)"
+  );
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS custom_designs (" +
+      "id text PRIMARY KEY, data jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now())"
   );
   const existing = await pool.query("SELECT 1 FROM orders LIMIT 1");
   if (!existing.rowCount) {
@@ -383,12 +388,40 @@ async function anonymizeOrdersForUser(userId, email) {
   if (changed) writeFileOrders(orders);
 }
 
+/* ---------- Custom designs made on BAGGI ---------- */
+async function saveCustomDesign(design) {
+  if (!design || !design.id) throw new Error("Cannot save a custom design without an id");
+  if (backend === "postgres") {
+    await pool.query(
+      "INSERT INTO custom_designs (id, data, created_at) VALUES ($1, $2, now()) " +
+        "ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, created_at = now()",
+      [design.id, JSON.stringify(design)]
+    );
+    return;
+  }
+  const designs = readJsonFile(CUSTOM_DESIGNS_FILE);
+  const index = designs.findIndex(function (item) { return item.id === design.id; });
+  if (index >= 0) designs[index] = design;
+  else designs.push(design);
+  writeJsonFile(CUSTOM_DESIGNS_FILE, designs);
+}
+
+async function getCustomDesign(id) {
+  if (!id) return null;
+  if (backend === "postgres") {
+    const result = await pool.query("SELECT data FROM custom_designs WHERE id = $1", [id]);
+    return result.rowCount ? result.rows[0].data : null;
+  }
+  return readJsonFile(CUSTOM_DESIGNS_FILE).find(function (item) { return item.id === id; }) || null;
+}
+
 function status() {
   return { backend: backend, durable: backend === "postgres" };
 }
 
 module.exports = {
   init, readOrders, saveOrder, claimFulfillment, status,
+  saveCustomDesign, getCustomDesign,
   findUserByEmail, findUserById, createUser, updateUser, deleteUser,
   createSession, findSession, deleteSession, deleteSessionsForUser,
   createAccountToken, findAccountToken, consumeAccountToken,

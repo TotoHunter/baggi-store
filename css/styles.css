@@ -3483,3 +3483,72 @@ body.auth-open {
   transform: none;
   box-shadow: none;
 }
+
+/* BAGGI on-site design studio */
+.studio-form .field {
+  margin-top: 14px;
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.studio-grid .field {
+  margin-top: 0;
+}
+
+.studio-grid input[type="range"],
+.studio-grid input[type="color"] {
+  width: 100%;
+}
+
+.radio-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  font-size: 13px;
+}
+
+#studio-bg-color {
+  margin-top: 8px;
+}
+
+.studio-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #1a1a1e;
+}
+
+.studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.studio-status {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--attention, var(--primary));
+  border-radius: 2px;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.studio-status.is-error {
+  border-color: #ff7a7a;
+  color: #ffd6d6;
+}
+
+@media (max-width: 767px) {
+  .studio-grid {
+    grid-template-columns: 1fr;
+  }
+}
