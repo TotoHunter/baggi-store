@@ -1,5 +1,16 @@
 # BAGGI — Release notes
 
+## Update: custom designs now hand off to Inklar
+**Date:** 2026-11-30
+**Build version:** `v35`
+
+- Replaced the AfrPrint API handoff with Inklar's no-API-key creator route, per the owner's instruction “lets use inklar let do it BANKAI”.
+- The BAGGI design editor stays on-site. It now exports a print-ready PNG at up to 2000 × 2000 px with a transparent background, matching Inklar's published file guidance, with safe smaller fallbacks.
+- “Save design for Inklar” stores the artwork durably on BAGGI and records a manual handoff for the BAGGI team to publish on the owner's Inklar creator store. No account, store URL, sample, price, product ID or payment was invented.
+- Added `server/services/inklar.js`, optional `INKLAR_STORE_URL`, and updated health/status output to report `inklar.mode = manual-handoff`. All `AFRPRINT_*` variables were removed from `.env.example`.
+- Replaced `AFRPRINT-CUSTOM-FLOW.md` with `INKLAR-CUSTOM-FLOW.md`; updated custom-product copy, docs and asset cache-buster from `v34` to `v35`.
+- Prices, sizes, SKUs, supplier objects, payment, currency and product count unchanged. Custom previews still stay out of paid checkout; BAGGI Puffer remains preview-only.
+
 ## Update: design is made on BAGGI, then sent to AfrPrint
 **Date:** 2026-11-30
 **Build version:** `v34`

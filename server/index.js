@@ -8,7 +8,7 @@ const path = require("path");
 const crypto = require("crypto");
 const payments = require("./services/payments");
 const cj = require("./services/cj");
-const afrprint = require("./services/afrprint");
+const inklar = require("./services/inklar");
 const storage = require("./services/storage");
 const auth = require("./services/auth");
 const email = require("./services/email");
@@ -421,15 +421,15 @@ app.get("/api/health", (req, res) => {
       paypal: Boolean(process.env.PAYPAL_CLIENT_ID)
     },
     supplierConfigured: Boolean(process.env.CJ_API_KEY),
-    afrprint: afrprint.status(),
+    inklar: inklar.status(),
     storage: storage.status()
   });
 });
 
-/* ---------- Custom designs made on BAGGI, sent to AfrPrint ----------
-   The artwork is created in the browser. The server saves it and forwards it
-   to AfrPrint only when an owner-approved API key and real product mapping
-   exist. No BAGGI card payment is taken here. */
+/* ---------- Custom designs made on BAGGI, handed to Inklar ----------
+   The artwork is created in the browser. The server stores it durably so the
+   BAGGI team can publish it on the Inklar creator store. No API key is needed,
+   and no BAGGI card payment is taken here. */
 function cleanText(value, max) {
   return String(value == null ? "" : value).trim().slice(0, max);
 }
@@ -505,7 +505,7 @@ app.post("/api/custom-production", customLimiter, async (req, res) => {
     record.artworkUrl = publicBase(req) + "/api/custom-production/" + id + "/artwork";
     await storage.saveCustomDesign(record);
 
-    const supplierResult = await afrprint.createProductionRequest({
+    const supplierResult = await inklar.createProductionRequest({
       id: id,
       productId: record.productId,
       size: record.size,
@@ -521,8 +521,10 @@ app.post("/api/custom-production", customLimiter, async (req, res) => {
     res.status(202).json({
       id: id,
       status: record.status,
+      provider: supplierResult.provider,
       message: supplierResult.message,
       providerOrderId: supplierResult.providerOrderId,
+      storeUrl: supplierResult.storeUrl,
       artworkUrl: record.artworkUrl,
       statusUrl: "/api/custom-production/" + id + "?token=" + record.accessToken
     });
@@ -532,7 +534,7 @@ app.post("/api/custom-production", customLimiter, async (req, res) => {
   }
 });
 
-/* Public artwork URL so a configured AfrPrint API can fetch the PNG. */
+/* Public artwork URL so the BAGGI team can publish the PNG on Inklar. */
 app.get("/api/custom-production/:id/artwork", statusLimiter, async (req, res) => {
   const design = await storage.getCustomDesign(req.params.id);
   if (!design) return res.status(404).json({ error: "Design not found" });

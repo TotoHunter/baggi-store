@@ -97,20 +97,20 @@
   var firstSize = sizes[0];
   var previewOnly = Boolean(product.podPending);
   var provider = cfg.customProvider || null;
-  var afrPrintPreview = Boolean(
+  var inklarPreview = Boolean(
     provider &&
     provider.enabled &&
     previewOnly &&
     (product.category === "custom" || product.id === "gods-plan-tee")
   );
-  var supplierNote = afrPrintPreview
+  var supplierNote = inklarPreview
     ? provider.note
     : product.supplier && product.supplier.note;
   var production = (cfg.supplier && cfg.supplier.productionDays) || "3–7";
   var shipping = (cfg.supplier && cfg.supplier.shippingDays) || "7–14";
-  var productionDisplay = afrPrintPreview ? "confirmed after quote" : production;
-  var shippingDisplay = afrPrintPreview ? "confirmed after quote" : shipping;
-  var providerLink = afrPrintPreview
+  var productionDisplay = inklarPreview ? "confirmed after quote" : production;
+  var shippingDisplay = inklarPreview ? "confirmed after quote" : shipping;
+  var providerLink = inklarPreview
     ? '<a class="order-btn provider-btn pdp-provider" href="' +
       esc("fit-advisor.html?product=" + encodeURIComponent(id)) + '">' +
       "<span>" + esc(provider.designLabel || "Design yours on BAGGI") + "</span> →</a>"
@@ -194,8 +194,8 @@
     esc(product.index) + " / " + esc(category ? category.label : "BAGGI") + "</p>" +
     '<p class="pdp-price">' + money(product.price) + "</p>" +
     '<p class="pdp-price-note">' +
-    (afrPrintPreview
-      ? "Design preview — make it on BAGGI and send it to AfrPrint for production."
+    (inklarPreview
+      ? "Design preview — make it on BAGGI and hand it to Inklar for production."
       : previewOnly
         ? "Design preview — confirmed on WhatsApp."
         : "Made to order. Delivery is calculated at checkout.") +
@@ -225,7 +225,7 @@
       ? '<span class="add-btn add-disabled" aria-disabled="true">Preview only</span>'
       : '<button class="add-btn pdp-add" type="button" data-add="' + esc(id) + '">Add to bag</button>') +
     providerLink +
-    '<a class="order-btn pdp-wa' + (afrPrintPreview ? " order-btn-secondary" : "") +
+    '<a class="order-btn pdp-wa' + (inklarPreview ? " order-btn-secondary" : "") +
     '" data-wa-link href="' +
     esc(waLink("Hi " + cfg.brand.name + "! I want to order the " + product.name + " in " +
       firstColour + ". Size: " + firstSize + ".")) +
@@ -233,9 +233,9 @@
     (previewOnly ? "Ask on WhatsApp" : "Order on WhatsApp") + "</span> ↗</a>" +
     "</div>" +
     '<ul class="pdp-assurances">' +
-    (afrPrintPreview
+    (inklarPreview
       ? "<li>Design your artwork on BAGGI</li>" +
-        "<li>Sent to AfrPrint for making</li>" +
+        "<li>Handed to Inklar for making</li>" +
         "<li>No paid checkout for design previews</li>"
       : "<li>Secure card, bank &amp; wallet checkout</li>" +
         "<li>Made to order in " + esc(production) + " days</li>" +

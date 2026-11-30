@@ -168,11 +168,11 @@
     "gods-plan-tee": {
       colours: palettes.tee,
       story:
-        "A design preview with a hand-painted feel. GOD'S PLAN sits across the front with black thunder lines and white cracks. Artwork is created on BAGGI and sent to AfrPrint for making; BAGGI confirms the one-off order on WhatsApp before payment — no paid BAGGI order is placed for this preview.",
+        "A design preview with a hand-painted feel. GOD'S PLAN sits across the front with black thunder lines and white cracks. Artwork is created on BAGGI and handed to Inklar for making; BAGGI confirms the one-off order on WhatsApp before payment — no paid BAGGI order is placed for this preview.",
       bullets: [
         "Design preview of GOD'S PLAN artwork on a boxy white tee",
         "Black thunder lines and white crack details shown in the preview",
-        "Artwork made on BAGGI, sent to AfrPrint, confirmed on WhatsApp",
+        "Artwork made on BAGGI, handed to Inklar, confirmed on WhatsApp",
         "Paid checkout is disabled for this preview"
       ]
     },
@@ -245,9 +245,9 @@
     "custom-jeans": {
       colours: palettes.custom,
       story:
-        "A preview of your artwork on our widest denim. Build the design on BAGGI and send it to AfrPrint, then send your size and placement notes on WhatsApp to confirm a one-off order before any payment.",
+        "A preview of your artwork on our widest denim. Build the design on BAGGI and hand it to Inklar, then send your size and placement notes on WhatsApp to confirm a one-off order before any payment.",
       bullets: [
-        "Design preview — artwork made on BAGGI and sent to AfrPrint",
+        "Design preview — artwork made on BAGGI and handed to Inklar",
         "Send artwork, wash and size on WhatsApp",
         "Front, back or both placements discussed in chat",
         "Paid checkout is disabled until the one-off order is confirmed"
@@ -256,10 +256,10 @@
     "custom-tee": {
       colours: palettes.custom,
       story:
-        "A preview of your print on the heavyweight box tee we already know fits right. Build the artwork on BAGGI and send it to AfrPrint, then send your placement notes on WhatsApp and we will confirm the one-off order before payment.",
+        "A preview of your print on the heavyweight box tee we already know fits right. Build the artwork on BAGGI and hand it to Inklar, then send your placement notes on WhatsApp and we will confirm the one-off order before payment.",
       bullets: [
         "Design preview on a heavyweight boxy tee",
-        "Artwork made on BAGGI, sent to AfrPrint, confirmed on WhatsApp",
+        "Artwork made on BAGGI, handed to Inklar, confirmed on WhatsApp",
         "Front, back or both placements discussed in chat",
         "Paid checkout is disabled until the one-off order is confirmed"
       ]
@@ -267,10 +267,10 @@
     "custom-hoodie": {
       colours: palettes.custom,
       story:
-        "A preview of your artwork on our oversized heavy hood. Artwork is created on BAGGI and sent to AfrPrint, and BAGGI confirms the one-off order on WhatsApp before payment. No paid BAGGI order is placed for it.",
+        "A preview of your artwork on our oversized heavy hood. Artwork is created on BAGGI and handed to Inklar, and BAGGI confirms the one-off order on WhatsApp before payment. No paid BAGGI order is placed for it.",
       bullets: [
         "Design preview on a heavy hood blank",
-        "Artwork made on BAGGI, sent to AfrPrint, confirmed on WhatsApp",
+        "Artwork made on BAGGI, handed to Inklar, confirmed on WhatsApp",
         "Oversized body with dropped shoulders",
         "Paid checkout is disabled until the one-off order is confirmed"
       ]
@@ -278,10 +278,10 @@
     "custom-mug": {
       colours: palettes.custom,
       story:
-        "A preview of your artwork on an 11oz ceramic mug. Build the design on BAGGI and send it to AfrPrint, then confirm the one-off order on WhatsApp before payment.",
+        "A preview of your artwork on an 11oz ceramic mug. Build the design on BAGGI and hand it to Inklar, then confirm the one-off order on WhatsApp before payment.",
       bullets: [
         "Design preview of an 11oz ceramic mug",
-        "Artwork made on BAGGI, sent to AfrPrint, confirmed on WhatsApp",
+        "Artwork made on BAGGI, handed to Inklar, confirmed on WhatsApp",
         "Final print size and placement confirmed in chat",
         "Paid checkout is disabled until the one-off order is confirmed"
       ]
@@ -289,10 +289,10 @@
     "custom-poster": {
       colours: palettes.custom,
       story:
-        "A preview of your design as a matte poster in A2 or A3. Build the artwork on BAGGI and send it to AfrPrint, then confirm the size and one-off order on WhatsApp before any payment.",
+        "A preview of your design as a matte poster in A2 or A3. Build the artwork on BAGGI and hand it to Inklar, then confirm the size and one-off order on WhatsApp before any payment.",
       bullets: [
         "Design preview for an A2 or A3 matte poster",
-        "Artwork made on BAGGI, sent to AfrPrint, confirmed on WhatsApp",
+        "Artwork made on BAGGI, handed to Inklar, confirmed on WhatsApp",
         "No paid BAGGI order is created from this preview",
         "Paid checkout is disabled until the one-off order is confirmed"
       ]

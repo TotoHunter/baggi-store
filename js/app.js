@@ -126,7 +126,7 @@
     return cfg.customProvider || null;
   }
 
-  function isAfrPrintPreview(product) {
+  function isInklarPreview(product) {
     var provider = customProvider();
     return Boolean(
       provider &&
@@ -159,7 +159,7 @@
   }
 
   function supplierNote(product, context) {
-    if (isAfrPrintPreview(product)) {
+    if (isInklarPreview(product)) {
       var provider = customProvider();
       return (
         '<p class="supplier-note is-preview" data-note-context="' +
@@ -182,8 +182,8 @@
   var arrowRight =
     '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>';
 
-  function afrPrintLink(product, className) {
-    if (!isAfrPrintPreview(product)) return "";
+  function inklarDesignLink(product, className) {
+    if (!isInklarPreview(product)) return "";
     var provider = customProvider();
     return (
       '<a class="' + esc(className || "order-btn provider-btn") + '" href="' +
@@ -433,7 +433,7 @@
     if (!product) return false;
     if (isPreviewOnly(product)) {
       toast(
-        isAfrPrintPreview(product)
+        isInklarPreview(product)
           ? "Design previews stay out of the bag. Design yours on BAGGI or ask us on WhatsApp to confirm this one-off piece."
           : "Design previews are WhatsApp-only. Ask us to confirm this one-off piece."
       );
@@ -722,8 +722,8 @@
       '" aria-label="Select size for ' + esc(product.name) + '">' + options + "</select>" +
       addControl +
       "</div>" +
-      afrPrintLink(product) +
-      '<a class="order-btn' + (isAfrPrintPreview(product) ? " order-btn-secondary" : "") +
+      inklarDesignLink(product) +
+      '<a class="order-btn' + (isInklarPreview(product) ? " order-btn-secondary" : "") +
       '" href="' + esc(waUrl(orderMessage(product))) +
       '" target="_blank" rel="noreferrer"><span>' + waText + "</span>" +
       arrowUpRight +

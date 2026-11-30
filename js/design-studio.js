@@ -1,6 +1,6 @@
 /* BAGGI on-site custom design studio.
-   The customer creates artwork here; the saved PNG is sent to the BAGGI server,
-   which forwards it to AfrPrint when the owner-approved API setup is present. */
+   The customer creates artwork here; the saved PNG is stored by BAGGI and
+   handed to Inklar by the BAGGI team. No API key or card payment is needed. */
 (function () {
   "use strict";
 
@@ -13,6 +13,7 @@
 
   var provider = cfg.customProvider || {};
   var size = 720;
+  var exportSizes = [2000, 1600, 1200];
   var products = (cfg.products || []).filter(function (p) {
     return p.podPending && (p.category === "custom" || p.id === "gods-plan-tee");
   });
@@ -114,13 +115,14 @@
 
     var text = state.text.trim();
     if (text) {
+      var fontSize = Math.round(state.fontSize * (w / 720));
       ctx.save();
-      ctx.font = "800 " + state.fontSize + "px Arial, Helvetica, sans-serif";
+      ctx.font = "800 " + fontSize + "px Arial, Helvetica, sans-serif";
       ctx.fillStyle = state.textColor;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       var lines = wrapLines(ctx, text.toUpperCase(), w * 0.84);
-      var lineHeight = state.fontSize * 1.05;
+      var lineHeight = fontSize * 1.05;
       var startY = h / 2 - ((lines.length - 1) * lineHeight) / 2 +
         ((state.y - 50) / 100) * h * 0.34;
       lines.forEach(function (line, i) {
@@ -151,20 +153,23 @@
 
   function artworkDataUrl() {
     var canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    drawArt(canvas.getContext("2d"), size, size, true);
-    var png = canvas.toDataURL("image/png");
-    if (png.length <= 930000) return png;
-    canvas.width = 560;
-    canvas.height = 560;
-    drawArt(canvas.getContext("2d"), 560, 560, true);
+    for (var i = 0; i < exportSizes.length; i++) {
+      var px = exportSizes[i];
+      canvas.width = px;
+      canvas.height = px;
+      drawArt(canvas.getContext("2d"), px, px, true);
+      var png = canvas.toDataURL("image/png");
+      if (png.length <= 930000) return png;
+    }
+    canvas.width = 1000;
+    canvas.height = 1000;
+    drawArt(canvas.getContext("2d"), 1000, 1000, true);
     return canvas.toDataURL("image/jpeg", 0.86);
   }
 
   formHost.innerHTML =
     '<p class="design-notice">' +
-    "Create the artwork here. BAGGI saves it and sends it to AfrPrint for making — no card charge happens at this step." +
+    "Create the artwork here. BAGGI saves a print-ready PNG and hands it to Inklar for making — no API key or card charge at this step." +
     "</p>" +
     '<form class="design-form studio-form" id="studio-form">' +
     '<label class="field"><span>What are you making?</span>' +
@@ -216,8 +221,8 @@
     '<label class="field"><span>Postcode</span><input id="ship-postcode" type="text" maxlength="20"></label>' +
     "</div></fieldset>" +
     '<div class="studio-actions">' +
-    '<button type="submit" class="btn btn-primary btn-lg" id="studio-send">Save &amp; send to ' +
-    esc(provider.name || "AfrPrint") + "</button>" +
+    '<button type="submit" class="btn btn-primary btn-lg" id="studio-send">' +
+    esc(provider.ctaLabel || "Save design for Inklar") + "</button>" +
     '<button type="button" class="btn btn-outline btn-lg" id="studio-download">Download design PNG</button>' +
     '<a class="btn btn-outline btn-lg" id="studio-wa" target="_blank" rel="noreferrer" href="#">Ask on WhatsApp</a>' +
     "</div>" +
@@ -335,12 +340,8 @@
   }
 
   var statusCopy = {
-    sent_to_afrprint: "Design sent to AfrPrint for making. BAGGI will confirm price and payment before production.",
-    awaiting_product_mapping: "Design saved on BAGGI. It is waiting for the real AfrPrint product ID before it can be sent for making.",
-    awaiting_api_key: "Design saved on BAGGI. It is waiting for the AfrPrint API key before it can be sent for making.",
-    awaiting_api_activation: "Design saved on BAGGI. It is waiting for AfrPrint partner activation before it can be sent for making.",
-    awaiting_public_artwork_url: "Design saved on BAGGI. The artwork link is not public yet.",
-    afrprint_error: "Design saved on BAGGI, but AfrPrint did not accept it. Ask us on WhatsApp."
+    saved_for_inklar: "Design saved on BAGGI. Our team will hand the PNG to Inklar for making; BAGGI confirms price and payment before production.",
+    inklar_error: "Design saved on BAGGI, but the Inklar handoff record failed. Ask us on WhatsApp."
   };
 
   el("studio-form").addEventListener("submit", async function (e) {
@@ -368,12 +369,12 @@
       if (!response.ok) throw new Error(data.error || "Could not save the design.");
       var message = statusCopy[data.status] || data.message || "Design saved on BAGGI.";
       if (data.id) message += " Reference: " + data.id + ".";
-      setStatus(message, data.status === "afrprint_error");
+      setStatus(message, data.status === "inklar_error");
     } catch (err) {
       setStatus(err.message || "Could not send the design right now.", true);
     } finally {
       button.disabled = false;
-      button.textContent = "Save & send to " + (provider.name || "AfrPrint");
+      button.textContent = provider.ctaLabel || "Save design for Inklar";
     }
   });
 

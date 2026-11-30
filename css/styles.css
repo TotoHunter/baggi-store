@@ -3466,7 +3466,7 @@ body.auth-open {
   text-transform: uppercase;
 }
 
-/* AfrPrint handoff: keep the WhatsApp fallback visually secondary. */
+/* Inklar handoff: keep the WhatsApp fallback visually secondary. */
 .order-btn.order-btn-secondary,
 .order-btn.provider-btn {
   background: transparent;
