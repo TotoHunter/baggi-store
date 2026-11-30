@@ -1,5 +1,14 @@
 # BAGGI — Release notes
 
+## Fix: final product photos aligned with descriptions
+**Date:** 2026-11-30  
+**Build version:** `v29`
+
+- Re-captioning with the local vision model confirmed `baggi-short.jpg` shows a white long-sleeve/sweatshirt with black jeans, while `long-sleeve.jpg` shows a white tee with blue denim.
+- Night BAGGI now uses the unused `baggi-jacket.jpg` black-jeans photo; Long Sleeve now uses `baggi-short.jpg`; Sky BAGGI keeps `long-sleeve.jpg` for its light-blue denim.
+- `socks-black.jpg` and `sweatpant-black.jpg` remain generic black/yellow placeholder graphics because no accurate replacement exists in the current asset set. New product photos are needed for a true match.
+- No new files, prices, sizes, SKUs, payment or currency changes. Asset cache-buster bumped from `v28` to `v29`.
+
 ## Fix: Ash Hood picture corrected
 **Date:** 2026-11-29  
 **Build version:** `v28`
