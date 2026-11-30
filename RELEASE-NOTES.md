@@ -1,5 +1,15 @@
 # BAGGI — Release notes
 
+## Refresh: source product photos from Downloads
+**Date:** 2026-11-30  
+**Build version:** `v30`
+
+- Checked the product photos in `C:\Users\JOAN WOLUGBOM\Downloads` against every live product image with perceptual hashes and local image captions. No Vortex files were used.
+- 18 of the 19 matching Downloads originals were already byte-for-byte identical to the optimised JPEGs in `assets/`; those files were left unchanged after verification. The source-to-asset mapping is recorded in `DOWNLOADS-IMAGE-SOURCES.json`.
+- The BAGGI Puffer preview image was re-encoded from `Moody Black Puffer Streetwear Portrait.png` at its existing 1254×1254 dimensions.
+- Ash Hood and Zip Hood still share the grey-hoodie picture because Downloads contains no separate zip-hoodie photo; the placeholder accessory graphics also remain until true product photos are supplied.
+- No product assignments, prices, sizes, SKUs, payment or currency data changed. Asset cache-buster bumped from `v29` to `v30`.
+
 ## Fix: final product photos aligned with descriptions
 **Date:** 2026-11-30  
 **Build version:** `v29`
