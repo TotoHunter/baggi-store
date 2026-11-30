@@ -1,5 +1,15 @@
 # BAGGI — Release notes
 
+## Fix: eight product photos from the supplied set
+**Date:** 2026-11-30  
+**Build version:** `v32`
+
+- Installed the eight matching images from the owner-supplied `BAGGI_product_images.zip`: Zip Hood, BAGGI Sweat, Utility Vest, BAGGI Beanie, Crossbody Bag, BAGGI Socks, BAGGI Cap and Denim Shirt.
+- Each image was captioned locally and checked against its filename before installation; all eight matched their intended product type. No Vortex images were used.
+- Zip Hood now has its own grey zip-hoodie picture, so Ash Hood and Zip Hood no longer share a photo. The previous black-hoodie v31 image and the old placeholder graphics are backed up outside the repo at `baggi-asset-backups/20261130-product-images-v32`.
+- The previously drafted prompt list is kept as `IMAGE-PROMPTS-NEEDED.md` with its status updated to fulfilled.
+- No prices, sizes, SKUs, supplier data, payment or currency changes. Asset cache-buster bumped from `v31` to `v32` across all 49 storefront HTML pages.
+
 ## Fix: Zip Hood photo from the supplied generated image set
 **Date:** 2026-11-30  
 **Build version:** `v31`
