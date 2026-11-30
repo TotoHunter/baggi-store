@@ -122,6 +122,21 @@
     return Boolean(product && product.podPending);
   }
 
+  function customProvider() {
+    return cfg.customProvider || null;
+  }
+
+  function isAfrPrintPreview(product) {
+    var provider = customProvider();
+    return Boolean(
+      provider &&
+      provider.enabled &&
+      product &&
+      product.podPending &&
+      (product.category === "custom" || product.id === "gods-plan-tee")
+    );
+  }
+
   function validSize(product, size) {
     if (!product) return false;
     var mapped = product.supplier && product.supplier.sizes
@@ -144,6 +159,14 @@
   }
 
   function supplierNote(product, context) {
+    if (isAfrPrintPreview(product)) {
+      var provider = customProvider();
+      return (
+        '<p class="supplier-note is-preview" data-note-context="' +
+        esc(context || "product") + '"><strong>Preview only — </strong>' +
+        esc(provider.note) + "</p>"
+      );
+    }
     var note = product && product.supplier && product.supplier.note;
     if (!note) return "";
     var cls = "supplier-note" + (isPreviewOnly(product) ? " is-preview" : "");
@@ -158,6 +181,17 @@
     '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg>';
   var arrowRight =
     '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>';
+
+  function afrPrintLink(product, className) {
+    if (!isAfrPrintPreview(product)) return "";
+    var provider = customProvider();
+    return (
+      '<a class="' + esc(className || "order-btn provider-btn") + '" href="' +
+      esc(provider.designStudio) + '" target="_blank" rel="noreferrer">' +
+      "<span>" + esc(provider.ctaLabel || "Design on AfrPrint") + "</span>" +
+      arrowUpRight + "</a>"
+    );
+  }
 
   function toast(message) {
     var el = document.createElement("div");
@@ -398,7 +432,11 @@
     var product = findProduct(id);
     if (!product) return false;
     if (isPreviewOnly(product)) {
-      toast("Design previews are WhatsApp-only. Ask us to confirm this one-off piece.");
+      toast(
+        isAfrPrintPreview(product)
+          ? "Design previews stay out of the bag. Open AfrPrint or ask us on WhatsApp to confirm this one-off piece."
+          : "Design previews are WhatsApp-only. Ask us to confirm this one-off piece."
+      );
       return false;
     }
     if (!validSize(product, size)) {
@@ -684,7 +722,9 @@
       '" aria-label="Select size for ' + esc(product.name) + '">' + options + "</select>" +
       addControl +
       "</div>" +
-      '<a class="order-btn" href="' + esc(waUrl(orderMessage(product))) +
+      afrPrintLink(product) +
+      '<a class="order-btn' + (isAfrPrintPreview(product) ? " order-btn-secondary" : "") +
+      '" href="' + esc(waUrl(orderMessage(product))) +
       '" target="_blank" rel="noreferrer"><span>' + waText + "</span>" +
       arrowUpRight +
       "</a>" +
@@ -816,6 +856,7 @@
     if (!formHost) return;
 
     var opts = cfg.designOptions || {};
+    var provider = customProvider();
     var productMap = opts.productMap || {};
     var waists =
       (cfg.categories.filter(function (c) {
@@ -824,6 +865,11 @@
 
     formHost.innerHTML =
       (opts.notice ? '<p class="design-notice">' + esc(opts.notice) + "</p>" : "") +
+      (provider && provider.enabled
+        ? '<p class="design-provider"><a class="btn btn-outline btn-lg" href="' +
+          esc(provider.designStudio) + '" target="_blank" rel="noreferrer">' +
+          esc(provider.ctaLabel || "Design on AfrPrint") + " ↗</a></p>"
+        : "") +
       '<form class="design-form" id="design-form">' +
       '<fieldset class="field"><legend>What are you designing?</legend>' +
       '<div class="segmented" data-segment="category">' +
@@ -910,13 +956,17 @@
       var s = summary();
       var productId = productMap[s.category] || "custom-tee";
       preview.innerHTML =
-        '<p class="preview-label">Design preview — WhatsApp only</p>' +
+        '<p class="preview-label">Design preview — AfrPrint + WhatsApp</p>' +
         '<p class="preview-main">' + esc(s.design || "Describe your design on the left") + "</p>" +
         '<p class="preview-meta">' + esc([s.category, selected.fit, s.waist].filter(Boolean).join(" · ")) + "</p>" +
         '<p class="design-notice">' +
-        "No paid CJ order is created for a design preview. Confirm artwork, size and price in chat." +
+        "No paid BAGGI order is created for a design preview. Build the artwork in AfrPrint, then confirm size and price in chat." +
         "</p>" +
         '<div class="preview-actions">' +
+        (provider && provider.enabled
+          ? '<a class="preview-link" target="_blank" rel="noreferrer" href="' +
+            esc(provider.designStudio) + '">Open AfrPrint studio ' + arrowRight + "</a>"
+          : "") +
         '<a class="preview-link" target="_blank" rel="noreferrer" href="' + esc(waUrl(s.message)) +
         '">Send design on WhatsApp ' + arrowRight + "</a>" +
         "</div>";
@@ -938,7 +988,7 @@
     var sanitizedNotice = removedCartCount
       ? '<p class="supplier-note is-preview"><strong>Items removed — </strong>' +
         removedCartCount + " preview-only or invalid-size item(s) were removed from your bag. " +
-        "Ask on WhatsApp to confirm a design preview.</p>"
+        "Open AfrPrint or ask on WhatsApp to confirm a design preview.</p>"
       : "";
 
     if (!cart.length) {

@@ -1,5 +1,15 @@
 # BAGGI — Release notes
 
+## Update: AfrPrint becomes the custom-order route
+**Date:** 2026-11-30  
+**Build version:** `v33`
+
+- Added a `customProvider` block pointing to AfrPrint's public design studio. Custom collection cards, product detail pages and the Design Yours form now show a **Design on AfrPrint** button, with WhatsApp kept as the confirmation route.
+- Custom previews still stay out of the paid bag. No AfrPrint account, API key, store URL, wholesale price, product ID or sample order was invented or added.
+- Ready-made stock, prices, sizes, SKUs, supplier objects, payment methods and currency are unchanged. The BAGGI Puffer remains preview-only.
+- Recorded the integration checklist in `AFRPRINT-CUSTOM-FLOW.md`: account/store URL, API access, real product/variant IDs and costs, sample approval, payment ownership, white-label terms and tracking.
+- Asset cache-buster bumped from `v32` to `v33` across all storefront HTML pages.
+
 ## Fix: eight product photos from the supplied set
 **Date:** 2026-11-30  
 **Build version:** `v32`

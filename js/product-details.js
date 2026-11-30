@@ -168,12 +168,12 @@
     "gods-plan-tee": {
       colours: palettes.tee,
       story:
-        "A design preview with a hand-painted feel. GOD'S PLAN sits across the front with black thunder lines and white cracks. Custom printing is not connected to CJ yet, so this piece is previewed here and confirmed on WhatsApp only — no paid CJ order is placed for it.",
+        "A design preview with a hand-painted feel. GOD'S PLAN sits across the front with black thunder lines and white cracks. Custom artwork is prepared in AfrPrint's studio, and BAGGI confirms the one-off order on WhatsApp before payment — no paid BAGGI order is placed for this preview.",
       bullets: [
         "Design preview of GOD'S PLAN artwork on a boxy white tee",
         "Black thunder lines and white crack details shown in the preview",
-        "WhatsApp only — confirm artwork and one-off production there",
-        "Paid CJ checkout is disabled for this preview"
+        "Artwork prepared in AfrPrint and confirmed on WhatsApp",
+        "Paid checkout is disabled for this preview"
       ]
     },
     "cargo-olive": {
@@ -245,56 +245,56 @@
     "custom-jeans": {
       colours: palettes.custom,
       story:
-        "A preview of your artwork on our widest denim. Custom printing is not connected to CJ yet, so this is a design preview only. Send the idea, your size and placement notes on WhatsApp to confirm a one-off order before any payment.",
+        "A preview of your artwork on our widest denim. Build the design in AfrPrint's studio, then send the idea, your size and placement notes on WhatsApp to confirm a one-off order before any payment.",
       bullets: [
-        "Design preview — the printed pair is not shipped by CJ",
+        "Design preview — artwork prepared in AfrPrint",
         "Send artwork, wash and size on WhatsApp",
         "Front, back or both placements discussed in chat",
-        "Paid checkout is disabled until POD is verified"
+        "Paid checkout is disabled until the one-off order is confirmed"
       ]
     },
     "custom-tee": {
       colours: palettes.custom,
       story:
-        "A preview of your print on the heavyweight box tee we already know fits right. This is not a paid CJ print order: send your artwork and placement notes on WhatsApp, and we will confirm the one-off order before payment.",
+        "A preview of your print on the heavyweight box tee we already know fits right. Build the artwork in AfrPrint's studio, then send your placement notes on WhatsApp and we will confirm the one-off order before payment.",
       bullets: [
         "Design preview on a heavyweight boxy tee",
-        "WhatsApp-only confirmation — no printed item ships from CJ",
+        "Artwork prepared in AfrPrint and confirmed on WhatsApp",
         "Front, back or both placements discussed in chat",
-        "Paid checkout is disabled until POD is verified"
+        "Paid checkout is disabled until the one-off order is confirmed"
       ]
     },
     "custom-hoodie": {
       colours: palettes.custom,
       story:
-        "A preview of your artwork on our oversized heavy hood. Printing and embroidery are not connected to CJ, so this preview is confirmed on WhatsApp only. No paid CJ order is placed for it.",
+        "A preview of your artwork on our oversized heavy hood. Artwork is prepared in AfrPrint's studio, and BAGGI confirms the one-off order on WhatsApp before payment. No paid BAGGI order is placed for it.",
       bullets: [
         "Design preview on a heavy hood blank",
-        "Print or embroidery confirmed on WhatsApp",
+        "Artwork prepared in AfrPrint and confirmed on WhatsApp",
         "Oversized body with dropped shoulders",
-        "Paid checkout is disabled until POD is verified"
+        "Paid checkout is disabled until the one-off order is confirmed"
       ]
     },
     "custom-mug": {
       colours: palettes.custom,
       story:
-        "A preview of your artwork on an 11oz ceramic mug. Custom printing is not connected to CJ, so this is a WhatsApp-only design preview — no printed mug is shipped by CJ.",
+        "A preview of your artwork on an 11oz ceramic mug. Build the design in AfrPrint's studio, then send your artwork on WhatsApp to confirm the one-off order before payment.",
       bullets: [
         "Design preview of an 11oz ceramic mug",
-        "Send your artwork on WhatsApp to confirm",
-        "Blank mug fulfilment only; printing is not included",
-        "Paid checkout is disabled until POD is verified"
+        "Artwork prepared in AfrPrint and confirmed on WhatsApp",
+        "Final print size and placement confirmed in chat",
+        "Paid checkout is disabled until the one-off order is confirmed"
       ]
     },
     "custom-poster": {
       colours: palettes.custom,
       story:
-        "A preview of your design as a matte poster in A2 or A3. Printing is not connected to CJ, so send the artwork and size on WhatsApp to confirm a one-off order before any payment.",
+        "A preview of your design as a matte poster in A2 or A3. Build the artwork in AfrPrint's studio, then send the file and size on WhatsApp to confirm a one-off order before any payment.",
       bullets: [
         "Design preview for an A2 or A3 matte poster",
-        "Artwork and size confirmed on WhatsApp",
-        "No CJ print order is created from this preview",
-        "Paid checkout is disabled until POD is verified"
+        "Artwork prepared in AfrPrint and confirmed on WhatsApp",
+        "No paid BAGGI order is created from this preview",
+        "Paid checkout is disabled until the one-off order is confirmed"
       ]
     },
     "sweatpant-black": {

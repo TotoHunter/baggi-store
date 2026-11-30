@@ -96,7 +96,25 @@
   var firstColour = colours[0].name;
   var firstSize = sizes[0];
   var previewOnly = Boolean(product.podPending);
-  var supplierNote = product.supplier && product.supplier.note;
+  var provider = cfg.customProvider || null;
+  var afrPrintPreview = Boolean(
+    provider &&
+    provider.enabled &&
+    previewOnly &&
+    (product.category === "custom" || product.id === "gods-plan-tee")
+  );
+  var supplierNote = afrPrintPreview
+    ? provider.note
+    : product.supplier && product.supplier.note;
+  var production = (cfg.supplier && cfg.supplier.productionDays) || "3–7";
+  var shipping = (cfg.supplier && cfg.supplier.shippingDays) || "7–14";
+  var productionDisplay = afrPrintPreview ? "confirmed after quote" : production;
+  var shippingDisplay = afrPrintPreview ? "confirmed after quote" : shipping;
+  var providerLink = afrPrintPreview
+    ? '<a class="order-btn provider-btn pdp-provider" href="' +
+      esc(provider.designStudio) + '" target="_blank" rel="noreferrer">' +
+      "<span>" + esc(provider.ctaLabel || "Design on AfrPrint") + "</span> ↗</a>"
+    : "";
 
   document.title = product.name + " — " + cfg.brand.name;
   var meta = document.querySelector('meta[name="description"]');
@@ -156,9 +174,6 @@
     })
     .join("");
 
-  var production = (cfg.supplier && cfg.supplier.productionDays) || "3–7";
-  var shipping = (cfg.supplier && cfg.supplier.shippingDays) || "7–14";
-
   host.innerHTML =
     '<nav class="pdp-breadcrumb" aria-label="Breadcrumb">' +
     '<a href="index.html">Home</a><span>/</span>' +
@@ -179,7 +194,11 @@
     esc(product.index) + " / " + esc(category ? category.label : "BAGGI") + "</p>" +
     '<p class="pdp-price">' + money(product.price) + "</p>" +
     '<p class="pdp-price-note">' +
-    (previewOnly ? "Design preview — confirmed on WhatsApp." : "Made to order. Delivery is calculated at checkout.") +
+    (afrPrintPreview
+      ? "Design preview — built in AfrPrint and confirmed on WhatsApp."
+      : previewOnly
+        ? "Design preview — confirmed on WhatsApp."
+        : "Made to order. Delivery is calculated at checkout.") +
     "</p>" +
     fxNote() +
     (supplierNote
@@ -205,16 +224,22 @@
     (previewOnly
       ? '<span class="add-btn add-disabled" aria-disabled="true">Preview only</span>'
       : '<button class="add-btn pdp-add" type="button" data-add="' + esc(id) + '">Add to bag</button>') +
-    '<a class="order-btn pdp-wa" data-wa-link href="' +
+    providerLink +
+    '<a class="order-btn pdp-wa' + (afrPrintPreview ? " order-btn-secondary" : "") +
+    '" data-wa-link href="' +
     esc(waLink("Hi " + cfg.brand.name + "! I want to order the " + product.name + " in " +
       firstColour + ". Size: " + firstSize + ".")) +
     '" target="_blank" rel="noreferrer"><span>' +
     (previewOnly ? "Ask on WhatsApp" : "Order on WhatsApp") + "</span> ↗</a>" +
     "</div>" +
     '<ul class="pdp-assurances">' +
-    "<li>Secure card, bank &amp; wallet checkout</li>" +
-    "<li>Made to order in " + esc(production) + " days</li>" +
-    "<li>Tracked delivery in " + esc(shipping) + " days</li>" +
+    (afrPrintPreview
+      ? "<li>AfrPrint design studio for your artwork</li>" +
+        "<li>BAGGI confirms price and size on WhatsApp</li>" +
+        "<li>No paid checkout for design previews</li>"
+      : "<li>Secure card, bank &amp; wallet checkout</li>" +
+        "<li>Made to order in " + esc(production) + " days</li>" +
+        "<li>Tracked delivery in " + esc(shipping) + " days</li>") +
     "</ul>" +
     "</div>" +
     "</div>" +
@@ -231,8 +256,8 @@
     "<dt>Colour</dt><dd data-spec-colour>" + esc(firstColour) + "</dd>" +
     "<dt>Sizes</dt><dd>" + esc(sizes.join(" · ")) + "</dd>" +
     "<dt>Availability</dt><dd>Made to order</dd>" +
-    "<dt>Production</dt><dd>" + esc(production) + " days</dd>" +
-    "<dt>Shipping</dt><dd>" + esc(shipping) + " days</dd>" +
+    "<dt>Production</dt><dd>" + esc(productionDisplay) + "</dd>" +
+    "<dt>Shipping</dt><dd>" + esc(shippingDisplay) + "</dd>" +
     "</dl>" +
     "</div>" +
     "</section>";

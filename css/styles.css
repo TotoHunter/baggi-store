@@ -549,6 +549,24 @@ body[data-page="collection"] .page-section .intro-text {
   opacity: 0.9;
 }
 
+.order-btn-secondary,
+.provider-btn {
+  background: transparent;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+
+.order-btn-secondary:hover,
+.provider-btn:hover {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  opacity: 1;
+}
+
+.design-provider {
+  margin: 16px 0 0;
+}
+
 @media (min-width: 768px) {
   .product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3446,4 +3464,22 @@ body.auth-open {
   font-size: 10px;
   letter-spacing: 0.03em;
   text-transform: uppercase;
+}
+
+/* AfrPrint handoff: keep the WhatsApp fallback visually secondary. */
+.order-btn.order-btn-secondary,
+.order-btn.provider-btn {
+  background: transparent;
+  color: var(--attention, var(--primary));
+  border-color: var(--attention, var(--primary));
+  box-shadow: none;
+}
+
+.order-btn.order-btn-secondary:hover,
+.order-btn.provider-btn:hover {
+  background: var(--attention, var(--primary));
+  color: var(--attention-ink, var(--primary-foreground));
+  opacity: 1;
+  transform: none;
+  box-shadow: none;
 }
