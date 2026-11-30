@@ -74,6 +74,7 @@ The Free Postgres database `baggi-store-db` expires on **2026-12-29**. The paid 
 - One concept, `puffer-black.jpg`, is staged in `js/config.js` as `supplier: { type: "none" }` with paid CJ checkout disabled. It stays that way until real CJ SKU/VID, cost and delivery figures exist.
 - Other products already have real CJ SKU/VID values; the "generic match" notes flag items to inspect before heavier live trading.
 - CJ funding and switching off sandbox both require explicit approval and payment.
+- **Custom/POD route (owner decision 2026-11-30):** AfrPrint is now linked from custom cards, product pages and the Design Yours form as the artwork studio. Custom previews still stay out of paid checkout. Full account/API/sample checklist is in `AFRPRINT-CUSTOM-FLOW.md`.
 
 ## Paused by your instruction
 
@@ -88,5 +89,6 @@ The Free Postgres database `baggi-store-db` expires on **2026-12-29**. The paid 
 2. **CAC agent:** choose a registered agent and send them `baggi-handoff/BAGGI-CAC-Agent-Packet.pdf` (or `CAC-AGENT-HANDOFF.md`). Give them your ID, signature and fee directly — not in chat.
 3. **Explicit approval** before any payment, insurance binding, lawyer engagement or CJ funding.
 4. **Real CJ SKU/VID** for any staged concept you want made payable.
+5. **AfrPrint account/store URL, API access and sample approval** before custom pieces can move from design handoff to paid fulfilment.
 
 Everything else I can prepare, verify, document and deploy without you.
