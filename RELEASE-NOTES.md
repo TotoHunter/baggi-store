@@ -1,5 +1,14 @@
 # BAGGI — Release notes
 
+## Fix: Zip Hood photo from the supplied generated image set
+**Date:** 2026-11-30  
+**Build version:** `v31`
+
+- Used the owner-supplied `BAGGI_all_generated_images.zip` set. All 24 images were captioned locally and checked against every existing asset; none were exact duplicates of live photos.
+- Zip Hood no longer reuses Ash Hood's grey-hoodie picture (`night-baggi.jpg`). It now uses `zip-hoodie-grey-v31.jpg`, converted from the hoodie portrait in the supplied set. The blank placeholder `zip-hoodie-grey.jpg` is backed up outside the repo and left untouched.
+- Ash Hood keeps `night-baggi.jpg`; no product now shares another product's photo. The supplied hoodie portrait is identified by the captioner as a black hoodie, so it is an approximate visual for the "Washed Grey" variant rather than an exact colour match.
+- No prices, sizes, SKUs, supplier data, payment or currency changes. Asset cache-buster bumped from `v30` to `v31` across all 49 storefront HTML pages.
+
 ## Refresh: source product photos from Downloads
 **Date:** 2026-11-30  
 **Build version:** `v30`
